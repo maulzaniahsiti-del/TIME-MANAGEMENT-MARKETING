@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketing Time & Deadline Manager</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#faf5fc',
+              100: '#f3e8f8',
+              200: '#e7d0f1',
+              300: '#d4aee4',
+              400: '#b97fd2',
+              500: '#9c54bc',
+              600: '#7b339b',
+              700: '#60227b',
+              800: '#4b1661',
+              900: '#3b0d4c',
+              950: '#260533',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Pulse animation for overdue/active indicators */
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Print Styles (A4 Clean Report) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      /* Tampilkan semua tab atau khusus tab aktif dengan rapi saat print */
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-[#23042f] via-[#3b0d4c] to-[#521669] text-white shadow-lg sticky top-0 z-30 no-print border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        
+        <!-- Brand & EXO drinks Logo -->
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white px-3 py-1.5 rounded-xl shadow-md border border-brand-200/60 flex items-center justify-center shrink-0" title="EXO drinks">
+            <!-- Custom SVG Vector matching EXO drinks logo -->
+            <svg width="108" height="44" viewBox="0 0 260 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EXO drinks Logo">
+              <!-- E -->
+              <path d="M12 18H56V23H29V35H52V40H29V53H57V58H12V18Z" fill="#3B0D4C"/>
+              <!-- X -->
+              <path d="M64 18H83L96 36L110 18H116L99 39L117 58H97L85 42L71 58H65L82 38L64 18Z" fill="#3B0D4C"/>
+              <!-- O (Half filled left, outlined right) -->
+              <circle cx="151" cy="38" r="20" stroke="#3B0D4C" stroke-width="3.5" fill="none"/>
+              <path d="M151 18A20 20 0 0 0 151 58V18Z" fill="#3B0D4C"/>
+              <!-- drinks -->
+              <text x="11" y="96" fill="#3B0D4C" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="40" letter-spacing="-1">drinks</text>
+              <!-- Cup Icon with Dome Lid & Straw -->
+              <g transform="translate(178, 6)">
+                <!-- Straw -->
+                <path d="M14 6L32 2L36 16" stroke="#3B0D4C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Dome Lid -->
+                <path d="M12 32C15 17 48 15 55 32L18 36Z" fill="#3B0D4C"/>
+                <path d="M13 32C17 18 44 17 50 32" stroke="#FFFFFF" stroke-width="2.5" fill="#FFFFFF"/>
+                <path d="M12 32C15 16 49 14 56 32L16 36" stroke="#3B0D4C" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Cup Rim & Leaf/Splash Accent -->
+                <path d="M10 41L59 50" stroke="#3B0D4C" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M48 45C62 42 71 52 69 68C65 57 58 53 49 52Z" fill="#3B0D4C"/>
+                <!-- Cup Body -->
+                <path d="M14 43L7 82C5 93 14 101 26 102C38 103 46 95 49 85L57 50" stroke="#3B0D4C" stroke-width="4.5" stroke-linejoin="round" fill="none"/>
+                <!-- Liquid Wave & Bubbles -->
+                <path d="M13 68C21 63 29 74 39 71C44 69 47 64 49 54L53 51L45 84C43 92 36 98 26 97C17 96 10 90 11 81L13 68Z" fill="#3B0D4C"/>
+                <circle cx="21" cy="79" r="3" fill="#FFFFFF"/>
+                <circle cx="31" cy="75" r="2.2" fill="#FFFFFF"/>
+                <circle cx="26" cy="87" r="2" fill="#FFFFFF"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 group">
+              <h1 id="header-brand-title" contenteditable="true" spellcheck="false" onblur="saveHeaderBranding()" onkeydown="handleHeaderKeydown(event)" title="Klik untuk mengedit judul secara manual" class="font-display font-bold text-lg sm:text-xl tracking-tight text-white px-1.5 -mx-1.5 rounded-lg hover:bg-white/10 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/40 transition-all cursor-text">EXO drinks • Marketing Hub</h1>
+              <button type="button" onclick="focusHeaderTitle()" class="p-1 rounded-lg text-brand-200 hover:text-white hover:bg-white/15 transition-colors cursor-pointer" title="Edit Judul">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-brand-100 border border-white/25 uppercase tracking-wider">Time & Deadline</span>
+            </div>
+            <p id="header-brand-subtitle" contenteditable="true" spellcheck="false" onblur="saveHeaderBranding()" onkeydown="handleHeaderKeydown(event)" title="Klik untuk mengedit subjudul secara manual" class="text-xs text-brand-200 px-1.5 -mx-1.5 mt-0.5 rounded-md hover:bg-white/10 focus:bg-white/15 focus:outline-none focus:ring-1 focus:ring-white/30 transition-all cursor-text">Manajemen Waktu, Tenggang Waktu (Deadline) & Time Blocking Marketing</p>
+          </div>
+        </div>
+
+        <!-- Live Clock & Primary Actions -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2.5 sm:gap-3">
+          <!-- Real-Time Clock Box -->
+          <div class="flex items-center gap-2.5 bg-black/25 border border-white/10 rounded-xl px-3 py-1.5 backdrop-blur-sm">
+            <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+            <div class="text-left">
+              <div id="live-date" class="text-[11px] text-brand-200 font-medium leading-tight">Memuat tanggal...</div>
+              <div id="live-clock" class="text-sm font-display font-bold text-white tracking-wide leading-tight">00:00:00 WITA</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-2">
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all cursor-pointer" title="Cetak Laporan A4 / PDF">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Cetak A4</span>
+            </button>
+            <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-brand-900 hover:bg-brand-50 shadow-md hover:shadow-lg transition-all cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i>
+              <span>Tambah Tugas</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- PRINT HEADER (Only visible when printing) -->
+  <div class="hidden print-only px-4 pt-2 pb-4 border-b-2 border-[#3b0d4c] mb-4">
+    <div class="flex justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <svg width="92" height="38" viewBox="0 0 260 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 18H56V23H29V35H52V40H29V53H57V58H12V18Z" fill="#3B0D4C"/>
+          <path d="M64 18H83L96 36L110 18H116L99 39L117 58H97L85 42L71 58H65L82 38L64 18Z" fill="#3B0D4C"/>
+          <circle cx="151" cy="38" r="20" stroke="#3B0D4C" stroke-width="3.5" fill="none"/>
+          <path d="M151 18A20 20 0 0 0 151 58V18Z" fill="#3B0D4C"/>
+          <text x="11" y="96" fill="#3B0D4C" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="40" letter-spacing="-1">drinks</text>
+          <g transform="translate(178, 6)">
+            <path d="M14 6L32 2L36 16" stroke="#3B0D4C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 32C15 16 49 14 56 32L16 36" stroke="#3B0D4C" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M10 41L59 50" stroke="#3B0D4C" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M48 45C62 42 71 52 69 68C65 57 58 53 49 52Z" fill="#3B0D4C"/>
+            <path d="M14 43L7 82C5 93 14 101 26 102C38 103 46 95 49 85L57 50" stroke="#3B0D4C" stroke-width="4.5" stroke-linejoin="round" fill="none"/>
+            <path d="M13 68C21 63 29 74 39 71C44 69 47 64 49 54L53 51L45 84C43 92 36 98 26 97C17 96 10 90 11 81L13 68Z" fill="#3B0D4C"/>
+            <circle cx="21" cy="79" r="3" fill="#FFFFFF"/>
+            <circle cx="31" cy="75" r="2.2" fill="#FFFFFF"/>
+            <circle cx="26" cy="87" r="2" fill="#FFFFFF"/>
+          </g>
+        </svg>
+        <div>
+          <h1 class="font-display font-bold text-lg text-[#3b0d4c]">LAPORAN MANAJEMEN WAKTU & TENGGANG WAKTU MARKETING</h1>
+          <p id="print-brand-subtitle" class="text-xs text-slate-600">EXO drinks • Ringkasan Status Tugas, Overdue, Mendekati Tenggat & Time Blocking</p>
+        </div>
+      </div>
+      <div class="text-right text-xs text-slate-600 shrink-0">
+        <div class="font-semibold text-slate-800" id="print-timestamp">Dicetak pada: -</div>
+        <div>Zona Waktu: WITA (UTC+8)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI / STATUS SUMMARY CARDS -->
+    <section aria-label="Ringkasan Status Tugas" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      
+      <!-- Card 1: Total Tugas -->
+      <div onclick="setFilterStatus('ALL')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-brand-300 transition-all cursor-pointer print-shadow-none group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tugas</span>
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-colors">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-total" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">0</span>
+          <span class="text-xs text-slate-400">item</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Seluruh daftar aktivitas</p>
+      </div>
+
+      <!-- Card 2: Overdue (Terlambat) -->
+      <div onclick="setFilterStatus('OVERDUE')" class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm hover:shadow-md hover:border-rose-400 transition-all cursor-pointer print-shadow-none group relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            Overdue
+          </span>
+          <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition-colors">
+            <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-overdue" class="font-display font-extrabold text-2xl sm:text-3xl text-rose-600">0</span>
+          <span class="text-xs text-rose-500 font-medium">terlambat</span>
+        </div>
+        <p class="text-[11px] text-rose-600/80 mt-1 font-medium">Lewat batas waktu!</p>
+      </div>
+
+      <!-- Card 3: Mendekati Tenggat (Due Soon / Hari Ini / H-1) -->
+      <div onclick="setFilterStatus('DUE_SOON')" class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all cursor-pointer print-shadow-none group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Mendekati Tenggat</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-duesoon" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-600">0</span>
+          <span class="text-xs text-amber-600/80 font-medium">Hari Ini / H-1</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Tenggat &lt; 48 jam lagi</p>
+      </div>
+
+      <!-- Card 4: Aman / Berjalan (On Track) -->
+      <div onclick="setFilterStatus('ON_TRACK')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all cursor-pointer print-shadow-none group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider">Terjadwal Aman</span>
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-ontrack" class="font-display font-extrabold text-2xl sm:text-3xl text-indigo-700">0</span>
+          <span class="text-xs text-slate-400">aktif</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Tenggat &gt; 2 hari lagi</p>
+      </div>
+
+      <!-- Card 5: Selesai (Completed) -->
+      <div onclick="setFilterStatus('COMPLETED')" class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer print-shadow-none group">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Selesai</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-completed" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600">0</span>
+          <span id="kpi-completion-rate" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">0%</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1">Target tercapai</p>
+      </div>
+
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <div class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap gap-1.5 no-print">
+      <button onclick="switchTab('tasks')" id="tab-btn-tasks" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-brand-600 text-white shadow-sm">
+        <i data-lucide="list-todo" class="w-4 h-4"></i>
+        <span>Task & Deadline Tracker</span>
+      </button>
+      <button onclick="switchTab('pillars')" id="tab-btn-pillars" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+        <i data-lucide="layers-3" class="w-4 h-4"></i>
+        <span>Marketing Pillars (Offline & Online)</span>
+      </button>
+      <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+        <i data-lucide="clock-4" class="w-4 h-4"></i>
+        <span>Jadwal Harian (Time Blocking)</span>
+      </button>
+      <button onclick="switchTab('matrix')" id="tab-btn-matrix" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Siklus Mingguan & Matriks Prioritas</span>
+      </button>
+      <button onclick="switchTab('reports')" id="tab-btn-reports" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+        <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+        <span>Laporan Mingguan & Bulanan</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TASK & DEADLINE TRACKER                                      -->
+    <!-- =================================================================== -->
+    <section id="tab-content-tasks" class="space-y-4">
+      
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3 no-print">
+        
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Quick Status Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="status-filter-pills">
+            <button onclick="setFilterStatus('ALL')" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition-all cursor-pointer">
+              Semua Tugas
+            </button>
+            <button onclick="setFilterStatus('OVERDUE')" data-filter="OVERDUE" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 transition-all cursor-pointer flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Overdue
+            </button>
+            <button onclick="setFilterStatus('DUE_SOON')" data-filter="DUE_SOON" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/60 transition-all cursor-pointer">
+              Mendekati Tenggat (Hari Ini / H-1)
+            </button>
+            <button onclick="setFilterStatus('ON_TRACK')" data-filter="ON_TRACK" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition-all cursor-pointer">
+              Terjadwal Aman
+            </button>
+            <button onclick="setFilterStatus('COMPLETED')" data-filter="COMPLETED" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60 transition-all cursor-pointer">
+              Selesai
+            </button>
+          </div>
+
+          <!-- Search & Reset Demo -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:flex-none">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="search-input" oninput="renderTasks()" placeholder="Cari tugas, klien, event, promo..." class="w-full sm:w-64 pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+
+            <button onclick="resetDemoData()" class="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-brand-700 hover:bg-brand-50 border border-slate-200 transition-colors cursor-pointer" title="Muat ulang contoh data marketing">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Channel (Offline / Online), Pillar & Priority Filter Row -->
+        <div class="pt-2.5 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5" id="channel-filter-pills">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Channel:</span>
+            <button onclick="setFilterChannel('ALL')" data-channel="ALL" class="channel-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white transition-all cursor-pointer">
+              Semua Channel
+            </button>
+            <button onclick="setFilterChannel('Offline')" data-channel="Offline" class="channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition-all cursor-pointer inline-flex items-center gap-1">
+              <i data-lucide="store" class="w-3 h-3"></i> Offline Marketing
+            </button>
+            <button onclick="setFilterChannel('Online')" data-channel="Online" class="channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/70 transition-all cursor-pointer inline-flex items-center gap-1">
+              <i data-lucide="globe" class="w-3 h-3"></i> Online Marketing
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Pillar Dropdown -->
+            <div class="flex items-center gap-1.5">
+              <label for="filter-pillar" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Pillar:</label>
+              <select id="filter-pillar" onchange="renderTasks()" class="w-48 sm:w-56 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="ALL">Semua Marketing Pillars</option>
+                <optgroup label="OFFLINE MARKETING">
+                  <option value="Event & Aktivasi">Event & Aktivasi</option>
+                  <option value="Big Order / B2B Canvasing">Big Order / B2B Canvasing</option>
+                  <option value="Penawaran & Proposal Kemitraan">Penawaran & Proposal Kemitraan</option>
+                  <option value="Outlet / POS Promo">Outlet / POS Promo</option>
+                </optgroup>
+                <optgroup label="ONLINE MARKETING">
+                  <option value="Social Media & Konten">Social Media & Konten</option>
+                  <option value="Digital Ads & Campaign">Digital Ads & Campaign</option>
+                  <option value="CRM / WhatsApp Broadcast">CRM / WhatsApp Broadcast</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Priority Dropdown -->
+            <div class="flex items-center gap-1.5">
+              <label for="filter-priority" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Prioritas:</label>
+              <select id="filter-priority" onchange="renderTasks()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="ALL">Semua Prioritas</option>
+                <option value="P1">High (P1 • Mendesak)</option>
+                <option value="P2">Medium (P2 • Terjadwal)</option>
+                <option value="P3">Low (P3 • Batching)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date Range Filter & Task Counter Row -->
+        <div class="pt-2.5 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider inline-flex items-center gap-1">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-brand-600"></i> Periode Tenggat:
+            </span>
+            <select id="filter-date-preset" onchange="handleTaskDatePresetChange()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">Semua Waktu</option>
+              <option value="THIS_WEEK">Minggu Ini (Senin – Minggu)</option>
+              <option value="THIS_MONTH">Bulan Ini</option>
+              <option value="CUSTOM">Custom Rentang Tanggal...</option>
+            </select>
+
+            <div id="custom-date-range-inputs" class="hidden flex-wrap items-center gap-1.5">
+              <input type="date" id="filter-date-from" onchange="renderTasks()" class="px-2.5 py-1 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" title="Dari tanggal">
+              <span class="text-xs text-slate-400">s/d</span>
+              <input type="date" id="filter-date-to" onchange="renderTasks()" class="px-2.5 py-1 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" title="Sampai tanggal">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between md:justify-end gap-3">
+            <span id="task-filter-counter" class="text-xs text-slate-500 font-medium">
+              Menampilkan <strong class="text-slate-800">0</strong> dari <strong class="text-slate-800">0</strong> tugas
+            </span>
+            <button onclick="resetAllTaskFilters()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 transition-colors cursor-pointer">
+              <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
+              <span>Reset Filter</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks Table Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-shadow-none">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th class="py-3.5 pl-4 pr-2 w-10 text-center no-print">Cek</th>
+                <th class="py-3.5 px-3 min-w-[250px]">Channel, Pillar & Tugas Marketing</th>
+                <th class="py-3.5 px-3 min-w-[125px]">Prioritas</th>
+                <th class="py-3.5 px-3 min-w-[155px]">Batas Waktu (Deadline)</th>
+                <th class="py-3.5 px-3 min-w-[195px]">Keterangan Sisa Waktu</th>
+                <th class="py-3.5 px-3 min-w-[135px]">Status Kerja</th>
+                <th class="py-3.5 pl-3 pr-4 text-right w-24 no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="tasks-empty-state" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-base">Tidak ada tugas ditemukan</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Ubah filter channel/pillar/status di atas atau klik tombol <strong>+ Tambah Tugas</strong> untuk membuat jadwal kerja marketing baru.</p>
+        </div>
+      </div>
+
+      <!-- Legend / Keterangan Indikator Tenggang Waktu -->
+      <div class="bg-brand-50/60 border border-brand-200/70 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+        <div class="font-semibold text-brand-900 flex items-center gap-1.5">
+          <i data-lucide="info" class="w-4 h-4 text-brand-600"></i>
+          <span>Panduan Indikator Tenggang Waktu Otomatis:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px]">
+          <span class="inline-flex items-center gap-1.5 font-medium text-rose-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> <strong>Overdue:</strong> Melewati jam/tanggal deadline
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-medium text-amber-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <strong>Tenggat Hari Ini / H-1:</strong> Sisa waktu &lt; 48 jam
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-medium text-indigo-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> <strong>Terjadwal Aman:</strong> Sisa waktu &ge; 2 hari
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> <strong>Selesai:</strong> Tugas tuntas tepat/lebih cepat
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: MARKETING PILLARS OVERVIEW (OFFLINE VS ONLINE)               -->
+    <!-- =================================================================== -->
+    <section id="tab-content-pillars" class="hidden space-y-6">
+      
+      <!-- Top Offline vs Online Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="channel-overview-cards">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Offline Pillars Breakdown -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Offline Marketing Pillars</h2>
+              <p class="text-xs text-slate-500">Aktivitas lapangan, akuisisi B2B, pengajuan proposal kemitraan, dan promosi langsung di lokasi</p>
+            </div>
+          </div>
+          <button onclick="filterByChannelFromOverview('Offline')" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors cursor-pointer no-print">
+            <span>Lihat Semua Tugas Offline</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="offline-pillars-grid">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Online Pillars Breakdown -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Online Marketing Pillars</h2>
+              <p class="text-xs text-slate-500">Pengelolaan konten media sosial, iklan berbayar (digital ads), serta retensi database via WhatsApp/CRM</p>
+            </div>
+          </div>
+          <button onclick="filterByChannelFromOverview('Online')" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-colors cursor-pointer no-print">
+            <span>Lihat Semua Tugas Online</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" id="online-pillars-grid">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: JADWAL HARIAN (DAILY TIME BLOCKING)                          -->
+    <!-- =================================================================== -->
+    <section id="tab-content-schedule" class="hidden space-y-4">
+      
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Peta Waktu Harian Marketing (Daily Time Blocking)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Pemisahan blok fokus kerja (08.30 – 17.00) dengan alokasi pilar Offline & Online yang terstruktur.</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="resetChecklistDaily()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Reset Checklist Hari Ini</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Time Blocks List -->
+      <div id="time-blocks-container" class="space-y-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SIKLUS MINGGUAN & MATRIKS PRIORITAS                          -->
+    <!-- =================================================================== -->
+    <section id="tab-content-matrix" class="hidden space-y-6">
+      
+      <!-- 1. Siklus Fokus Mingguan -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Siklus Fokus Mingguan (Weekly Theme)</h2>
+            <p class="text-xs text-slate-500">Tema khusus setiap hari agar proyek jangka menengah tidak kalah oleh rutinitas mendadak.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <!-- Senin -->
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-600 text-white">SENIN</span>
+              <i data-lucide="target" class="w-4 h-4 text-brand-600"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Perencanaan & Alignment</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Rapat koordinasi tim, evaluasi capaian minggu lalu, dan penetapan target canvasing / promo minggu berjalan.</p>
+          </div>
+
+          <!-- Selasa -->
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">SELASA</span>
+              <i data-lucide="briefcase" class="w-4 h-4 text-indigo-600"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Akuisisi & Canvasing</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Porsi waktu utama untuk prospek baru: <em>cold outreach</em>, kunjungan instansi/sekolah/korporasi, dan penawaran paket besar.</p>
+          </div>
+
+          <!-- Rabu -->
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-purple-600 text-white">RABU</span>
+              <i data-lucide="palette" class="w-4 h-4 text-purple-600"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Konten & Materi Promo</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Merancang materi visual, copywriting promo, persiapan teknis event, dan koordinasi vendor percetakan/merchandise.</p>
+          </div>
+
+          <!-- Kamis -->
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-600 text-white">KAMIS</span>
+              <i data-lucide="handshake" class="w-4 h-4 text-amber-600"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Closing & Follow-Up</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Fokus menutup kesepakatan (<em>closing</em>) prospek Senin–Selasa dan mematangkan teknis pesanan/event akhir pekan.</p>
+          </div>
+
+          <!-- Jumat -->
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">JUMAT</span>
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-slate-900 mb-1">Audit Data & Evaluasi</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Pembersihan database klien (CRM), rekonsiliasi biaya promo vs omzet penjualan, dan laporan mingguan ke manajemen.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Matriks Keputusan Cepat & Kebiasaan Kunci -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        
+        <!-- Matriks Prioritas -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Matriks Keputusan Cepat (Filter Prioritas)</h3>
+              <p class="text-xs text-slate-500">Gunakan saat tugas menumpuk secara bersamaan</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white">P1 • MENDESAK</span>
+                <span class="font-bold text-xs text-rose-950">Kerjakan Langsung (Sekarang)</span>
+              </div>
+              <p class="text-xs text-rose-900/80">Prospek panas siap <em>closing</em>, kendala event/promo yang berlangsung hari ini, atau tenggat pengiriman proposal klien besar (H-0).</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-white">P2 • TERJADWAL</span>
+                <span class="font-bold text-xs text-amber-950">Masukkan ke Blok Waktu Khusus</span>
+              </div>
+              <p class="text-xs text-amber-900/80">Penyusunan draf proposal baru, survei lokasi, riset kompetitor, dan jadwal <em>follow-up</em> prospek H+1 s/d H+3.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white">P3 • BATCHING</span>
+                <span class="font-bold text-xs text-indigo-950">Kelompokkan di Jam 11.30 atau 16.30</span>
+              </div>
+              <p class="text-xs text-indigo-900/80">Balas chat WhatsApp non-darurat, input data spreadsheet/CRM, dan arsip dokumen. Jangan dicicil tiap 10 menit agar fokus terjaga.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Kebiasaan Kunci -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">3 Kebiasaan Anti-Keteteran di Lapangan</h3>
+              <p class="text-xs text-slate-500">Aturan main menjaga ritme kerja tetap stabil</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="w-7 h-7 rounded-lg bg-brand-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+              <div>
+                <h4 class="font-bold text-xs text-slate-900">Aturan 2 Menit untuk Kontak & Data Baru</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Begitu selesai bertemu prospek atau menerima kartu nama, langsung input kontak & catatan kebutuhan ke sistem jika butuh waktu &lt; 2 menit.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="w-7 h-7 rounded-lg bg-brand-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+              <div>
+                <h4 class="font-bold text-xs text-slate-900">Gunakan Template Pesan & Proposal Baku</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Siapkan <em>snippet</em> teks perkenalan WhatsApp, teks <em>follow-up</em> penawaran, dan kerangka proposal agar waktu habis untuk negosiasi, bukan mengetik ulang.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="w-7 h-7 rounded-lg bg-brand-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+              <div>
+                <h4 class="font-bold text-xs text-slate-900">Jaga Buffer Time 30 Menit Sore Hari</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Sisakan ruang fleksibel pukul 15.30–16.00 untuk mengantisipasi kemacetan saat canvasing atau revisi mendadak dari tim operasional.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: LAPORAN MINGGUAN & BULANAN (WEEKLY & MONTHLY REPORT)         -->
+    <!-- =================================================================== -->
+    <section id="tab-content-reports" class="hidden space-y-5">
+      
+      <!-- Period Selector & Export Controls -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Mode Toggle: Mingguan, Bulanan, & Custom -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+            <button onclick="setReportMode('WEEKLY')" id="rep-mode-weekly" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition-all cursor-pointer">
+              Mingguan
+            </button>
+            <button onclick="setReportMode('MONTHLY')" id="rep-mode-monthly" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+              Bulanan
+            </button>
+            <button onclick="setReportMode('CUSTOM')" id="rep-mode-custom" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+              Custom Tanggal
+            </button>
+          </div>
+
+          <!-- Weekly Picker -->
+          <div id="rep-weekly-controls" class="flex flex-wrap items-center gap-2">
+            <label for="rep-week-date" class="text-xs font-bold text-slate-600">Pilih Tanggal dalam Minggu:</label>
+            <input type="date" id="rep-week-date" onchange="renderReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="shiftReportWeek(-7)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" title="Minggu Sebelumnya">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="shiftReportWeek(7)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" title="Minggu Berikutnya">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly Picker -->
+          <div id="rep-monthly-controls" class="hidden flex-wrap items-center gap-2">
+            <label for="rep-month-picker" class="text-xs font-bold text-slate-600">Pilih Bulan & Tahun:</label>
+            <input type="month" id="rep-month-picker" onchange="renderReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <!-- Custom Date Range Picker -->
+          <div id="rep-custom-controls" class="hidden flex-wrap items-center gap-2">
+            <label for="rep-custom-from" class="text-xs font-bold text-slate-600">Dari:</label>
+            <input type="date" id="rep-custom-from" onchange="renderReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <label for="rep-custom-to" class="text-xs font-bold text-slate-600">Sampai:</label>
+            <input type="date" id="rep-custom-to" onchange="renderReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+          <div class="text-left lg:text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Periode Aktif</div>
+            <div id="rep-period-label" class="text-xs font-bold text-brand-800">-</div>
+          </div>
+
+          <!-- Download Formats Group -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="downloadReportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all cursor-pointer" title="Unduh Data Laporan ke Excel / CSV">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Excel (.CSV)</span>
+            </button>
+            <button onclick="downloadReportWord()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition-all cursor-pointer" title="Unduh Dokumen Laporan Word">
+              <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
+              <span>Word (.DOC)</span>
+            </button>
+            <button onclick="copyWhatsAppReportSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-all cursor-pointer" title="Salin Ringkasan untuk WhatsApp / Email">
+              <i data-lucide="copy" class="w-4 h-4 text-slate-600"></i>
+              <span>Salin Teks WA</span>
+            </button>
+            <button onclick="printExecutiveReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all cursor-pointer" title="Cetak atau Simpan sebagai PDF A4">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>PDF / A4</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Report Header Banner -->
+      <div class="bg-gradient-to-r from-[#23042f] via-[#3b0d4c] to-[#521669] text-white rounded-2xl p-5 shadow-sm print-shadow-none print-break-inside-avoid">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span id="rep-banner-badge" class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white/15 text-brand-100 uppercase tracking-wider mb-1.5">
+              EXECUTIVE PERFORMANCE REPORT • EXO DRINKS
+            </span>
+            <h2 id="rep-banner-title" class="font-display font-bold text-lg sm:text-xl text-white">Laporan Performa Marketing</h2>
+            <p id="rep-banner-subtitle" class="text-xs text-brand-200 mt-0.5">Evaluasi penyelesaian tugas, ketepatan tenggang waktu, dan distribusi pilar Offline & Online.</p>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-2.5 text-left sm:text-right shrink-0">
+            <div class="text-[10px] uppercase tracking-wider text-brand-200">On-Time Completion Rate</div>
+            <div id="rep-banner-rate" class="font-display font-extrabold text-2xl text-emerald-300">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 print-break-inside-avoid">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm print-shadow-none">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total Tugas Periode</div>
+          <div class="font-display font-extrabold text-2xl text-slate-900" id="rep-kpi-total">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">Seluruh target terjadwal</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm print-shadow-none">
+          <div class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Selesai Tuntas</div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-display font-extrabold text-2xl text-emerald-600" id="rep-kpi-completed">0</span>
+            <span id="rep-kpi-rate-badge" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">0%</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Tingkat penyelesaian</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm print-shadow-none">
+          <div class="text-[11px] font-bold text-rose-600 uppercase tracking-wider mb-1">Tugas Overdue</div>
+          <div class="font-display font-extrabold text-2xl text-rose-600" id="rep-kpi-overdue">0</div>
+          <p class="text-[11px] text-rose-600/80 mt-1">Melewati batas tenggat</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm print-shadow-none">
+          <div class="text-[11px] font-bold text-indigo-700 uppercase tracking-wider mb-1">Aktif / Berjalan</div>
+          <div class="font-display font-extrabold text-2xl text-indigo-700" id="rep-kpi-active">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">Dalam proses eksekusi</p>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 border border-brand-200 shadow-sm print-shadow-none">
+          <div class="text-[11px] font-bold text-brand-700 uppercase tracking-wider mb-1">Estimasi Pipeline / Pax</div>
+          <div class="font-display font-extrabold text-2xl text-brand-800" id="rep-kpi-pipeline">0</div>
+          <p class="text-[11px] text-slate-500 mt-1" id="rep-kpi-pipeline-sub">Akumulasi kuantitas B2B/Event</p>
+        </div>
+      </div>
+
+      <!-- Channel Summary & Pillar Breakdown Table -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 print-shadow-none print-break-inside-avoid">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Breakdown Performa per Marketing Pillar (Offline & Online)</h3>
+            <p class="text-xs text-slate-500">Distribusi beban kerja, penyelesaian, dan rasio ketepatan waktu di setiap pilar pada periode terpilih.</p>
+          </div>
+          <div id="rep-channel-split-badges" class="flex flex-wrap items-center gap-2 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-3">Channel</th>
+                <th class="py-3 px-3">Marketing Pillar</th>
+                <th class="py-3 px-3 text-center">Total Tugas</th>
+                <th class="py-3 px-3 text-center">Selesai</th>
+                <th class="py-3 px-3 text-center">Aktif</th>
+                <th class="py-3 px-3 text-center">Overdue</th>
+                <th class="py-3 px-3 min-w-[180px]">Progres Penyelesaian</th>
+              </tr>
+            </thead>
+            <tbody id="rep-pillar-table-body" class="divide-y divide-slate-100 text-xs">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Executive Summary Lists: Completed Highlights vs Overdue / Bottlenecks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-break-inside-avoid">
+        
+        <!-- Completed Tasks List -->
+        <div class="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-sm space-y-3 print-shadow-none">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900">Ringkasan Tugas Selesai (Achievements)</h3>
+            </div>
+            <span id="rep-done-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">0</span>
+          </div>
+          <div id="rep-completed-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Overdue & Pending Tasks List -->
+        <div class="bg-white rounded-2xl p-5 border border-rose-200/80 shadow-sm space-y-3 print-shadow-none">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900">Kendala Overdue & Tugas Prioritas Tertunda</h3>
+            </div>
+            <span id="rep-issue-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">0</span>
+          </div>
+          <div id="rep-issues-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-400 no-print mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong class="text-brand-900">EXO drinks</strong> • Marketing Time & Deadline Manager &bull; Data tersimpan otomatis di browser Anda.</span>
+      <span class="text-brand-800 font-medium">Fokus • Terukur • Tepat Tenggat</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH / EDIT TUGAS                                             -->
+  <!-- ===================================================================== -->
+  <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#260533] to-[#4b1661] px-5 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="calendar-plus" class="w-5 h-5 text-brand-200"></i>
+          <h3 id="modal-title" class="font-display font-bold text-base">Tambah Tugas Marketing Baru</h3>
+        </div>
+        <button onclick="closeTaskModal()" class="text-brand-200 hover:text-white p-1 rounded-lg transition-colors cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="task-form" onsubmit="saveTask(event)" class="p-5 space-y-4">
+        <input type="hidden" id="task-id">
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tugas / Aktivitas Marketing <span class="text-rose-500">*</span></label>
+          <input type="text" id="task-title" required placeholder="Contoh: Kirim Penawaran Paket Catering Gathering 200 Pax PT Maju" class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Channel Marketing <span class="text-rose-500">*</span></label>
+            <select id="task-channel" onchange="syncPillarOptionsByChannel()" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Offline">Offline Marketing</option>
+              <option value="Online">Online Marketing</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Marketing Pillar <span class="text-rose-500">*</span></label>
+            <select id="task-pillar" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <!-- Populated dynamically based on Channel -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Prioritas</label>
+            <select id="task-priority" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="P1">High (P1 - Mendesak)</option>
+              <option value="P2" selected>Medium (P2 - Terjadwal)</option>
+              <option value="P3">Low (P3 - Batching)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Batas Waktu (Deadline) <span class="text-rose-500">*</span></label>
+            <input type="datetime-local" id="task-deadline" required class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Kerja</label>
+            <select id="task-status" class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Belum Mulai">Belum Mulai</option>
+              <option value="Berjalan">Sedang Berjalan</option>
+              <option value="Menunggu Follow-Up">Menunggu Follow-Up</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Output / Catatan Klien</label>
+          <textarea id="task-notes" rows="2" placeholder="Contoh: PIC Ibu Dina (0812-xxxx), target deal 150 pax untuk acara Sabtu depan." class="w-full px-3.5 py-2 rounded-xl text-sm border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-md transition-all cursor-pointer">
+            Simpan Tugas
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL EDIT BLOK WAKTU HARIAN                                          -->
+  <!-- ===================================================================== -->
+  <div id="block-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-[#3b0d4c] px-5 py-3.5 flex items-center justify-between text-white">
+        <h3 class="font-display font-bold text-sm">Sesuaikan Blok Jadwal Harian</h3>
+        <button onclick="closeBlockModal()" class="text-brand-200 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveBlockEdit(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-block-index">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Rentang Jam</label>
+          <input type="text" id="edit-block-time" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Blok Kerja</label>
+          <input type="text" id="edit-block-title" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Fokus Aktivitas Utama</label>
+          <textarea id="edit-block-activity" rows="2" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilar Terkait (pisahkan dengan koma)</label>
+          <input type="text" id="edit-block-pillars" placeholder="Contoh: Big Order / B2B Canvasing, Event & Aktivasi" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Output</label>
+          <input type="text" id="edit-block-output" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-300">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeBlockModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-medium">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">Perubahan tersimpan</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // Storage Keys (v3 mendukung data sampel lintas minggu/bulan & multi-filter)
+    const STORAGE_KEY_TASKS = 'mkt_time_manager_tasks_v3';
+    const STORAGE_KEY_BLOCKS = 'mkt_time_manager_blocks_v3';
+    const STORAGE_KEY_BRANDING = 'mkt_time_manager_branding_v1';
+
+    // Master Configuration for Marketing Pillars
+    const MARKETING_PILLARS_CONFIG = {
+      Offline: [
+        {
+          name: 'Event & Aktivasi',
+          icon: 'sparkles',
+          desc: 'Pameran, bazar, sponsorship kampus/komunitas, dan aktivasi booth lapangan.',
+          badgeClass: 'bg-orange-50 text-orange-800 border-orange-200'
+        },
+        {
+          name: 'Big Order / B2B Canvasing',
+          icon: 'briefcase',
+          desc: 'Kunjungan langsung ke korporasi, instansi, sekolah, dan akuisisi pesanan skala besar.',
+          badgeClass: 'bg-amber-50 text-amber-800 border-amber-200'
+        },
+        {
+          name: 'Penawaran & Proposal Kemitraan',
+          icon: 'file-signature',
+          desc: 'Penyusunan RAB penawaran, kontrak vendor/mitra, dan negosiasi closing B2B.',
+          badgeClass: 'bg-purple-50 text-purple-800 border-purple-200'
+        },
+        {
+          name: 'Outlet / POS Promo',
+          icon: 'store',
+          desc: 'Materi promo di titik penjualan (banner, brosur, flyer, voucher fisik & display).',
+          badgeClass: 'bg-rose-50 text-rose-800 border-rose-200'
+        }
+      ],
+      Online: [
+        {
+          name: 'Social Media & Konten',
+          icon: 'instagram',
+          desc: 'Kalender konten Instagram, TikTok Reels, copywriting harian, dan interaksi audiens.',
+          badgeClass: 'bg-pink-50 text-pink-800 border-pink-200'
+        },
+        {
+          name: 'Digital Ads & Campaign',
+          icon: 'megaphone',
+          desc: 'Meta Ads, Google Ads, promo tanggal kembar/payday, dan optimasi konversi digital.',
+          badgeClass: 'bg-sky-50 text-sky-800 border-sky-200'
+        },
+        {
+          name: 'CRM / WhatsApp Broadcast',
+          icon: 'message-circle',
+          desc: 'Follow-up database pelanggan lama, blast katalog promo, dan manajemen loyalitas.',
+          badgeClass: 'bg-teal-50 text-teal-800 border-teal-200'
+        }
+      ]
+    };
+
+    function getPillarStyle(pillarName) {
+      const all = [...MARKETING_PILLARS_CONFIG.Offline, ...MARKETING_PILLARS_CONFIG.Online];
+      const found = all.find(p => p.name === pillarName);
+      return found ? found.badgeClass : 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    // State
+    let tasks = [];
+    let timeBlocks = [];
+    let currentFilterStatus = 'ALL';
+    let currentFilterChannel = 'ALL';
+    let currentReportMode = 'WEEKLY'; // 'WEEKLY' | 'MONTHLY'
+
+    // Helper: Format DateTime Local string (YYYY-MM-DDTHH:mm) relative to now
+    function getRelativeDateTimeString(offsetHours) {
+      const d = new Date(Date.now() + offsetHours * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // Default Realistic Marketing Tasks across multiple weeks & months for rich Weekly/Monthly reporting
+    function getDefaultTasks() {
+      return [
+        {
+          id: 'mkt-1',
+          title: 'Follow-Up Final Penawaran Big Order Gathering 250 Pax Bank Mandiri',
+          channel: 'Offline',
+          pillar: 'Penawaran & Proposal Kemitraan',
+          priority: 'P1',
+          deadline: getRelativeDateTimeString(-4.5), // Overdue minggu ini
+          status: 'Menunggu Follow-Up',
+          notes: 'PIC Pak Hendra - Kunci jadwal DP & menu final 250 pax sebelum kuota produksi penuh.'
+        },
+        {
+          id: 'mkt-2',
+          title: 'Posting Konten Reels Teaser Promo Payday & Giveaway Akhir Bulan',
+          channel: 'Online',
+          pillar: 'Social Media & Konten',
+          priority: 'P1',
+          deadline: getRelativeDateTimeString(2.5), // Tenggat Hari Ini
+          status: 'Berjalan',
+          notes: 'Jadwal tayang prime time pukul 18.30 WITA di Instagram & TikTok.'
+        },
+        {
+          id: 'mkt-3',
+          title: 'Survei Lokasi & Technical Meeting Booth Event Kampus Udayana',
+          channel: 'Offline',
+          pillar: 'Event & Aktivasi',
+          priority: 'P1',
+          deadline: getRelativeDateTimeString(5.0), // Tenggat Hari Ini
+          status: 'Berjalan',
+          notes: 'Cek titik listrik booth, jalur loading barang, dan penempatan standing banner.'
+        },
+        {
+          id: 'mkt-4',
+          title: 'Canvasing Big Order & Drop Katalog ke 8 Kantor Notaris & Klinik Renon',
+          channel: 'Offline',
+          pillar: 'Big Order / B2B Canvasing',
+          priority: 'P2',
+          deadline: getRelativeDateTimeString(25), // Besok (H-1)
+          status: 'Belum Mulai',
+          notes: 'Target minimal dapat 5 kontak HRD / GA untuk penawaran paket makan siang rapat.'
+        },
+        {
+          id: 'mkt-5',
+          title: 'WhatsApp Broadcast Katalog Paket Bundling ke 350 Database Klien Lama',
+          channel: 'Online',
+          pillar: 'CRM / WhatsApp Broadcast',
+          priority: 'P2',
+          deadline: getRelativeDateTimeString(28), // Besok (H-1)
+          status: 'Belum Mulai',
+          notes: 'Gunakan segmen database corporate & event organizer yang order 3 bulan terakhir.'
+        },
+        {
+          id: 'mkt-6',
+          title: 'Setup & Evaluasi ROAS Meta Ads (Click-to-WhatsApp Promo Weekend)',
+          channel: 'Online',
+          pillar: 'Digital Ads & Campaign',
+          priority: 'P2',
+          deadline: getRelativeDateTimeString(72), // 3 hari lagi (Aman)
+          status: 'Berjalan',
+          notes: 'Pastikan budget harian Rp 150rb fokus ke radius 10 km sekitar outlet.'
+        },
+        {
+          id: 'mkt-7',
+          title: 'Cetak & Pemasangan Table Tent + Poster QR Promo di Area Kasir Outlet',
+          channel: 'Offline',
+          pillar: 'Outlet / POS Promo',
+          priority: 'P3',
+          deadline: getRelativeDateTimeString(96), // 4 hari lagi (Aman)
+          status: 'Belum Mulai',
+          notes: 'Koordinasi dengan supervisor outlet untuk pemasangan sebelum akhir pekan.'
+        },
+        {
+          id: 'mkt-8',
+          title: 'Closing & Serah Terima PO Big Order 180 Pax Rapat Dinas Pendidikan',
+          channel: 'Offline',
+          pillar: 'Big Order / B2B Canvasing',
+          priority: 'P1',
+          deadline: getRelativeDateTimeString(-24), // Selesai minggu ini
+          status: 'Selesai',
+          notes: 'PO 180 pax ditandatangani & diteruskan ke tim dapur operasional.'
+        },
+        {
+          id: 'mkt-9',
+          title: 'Eksekusi Booth Sampling & Voucher Fisik Bazar Kuliner Sanur',
+          channel: 'Offline',
+          pillar: 'Event & Aktivasi',
+          priority: 'P1',
+          deadline: getRelativeDateTimeString(-120), // Selesai minggu lalu
+          status: 'Selesai',
+          notes: 'Terdistribusi 300 voucher promo outlet dan 45 leads baru.'
+        },
+        {
+          id: 'mkt-10',
+          title: 'Pengiriman Proposal Kemitraan Catering Rutin 120 Pax Hotel Santika',
+          channel: 'Offline',
+          pillar: 'Penawaran & Proposal Kemitraan',
+          priority: 'P2',
+          deadline: getRelativeDateTimeString(-168), // Selesai minggu lalu
+          status: 'Selesai',
+          notes: 'Deal kontrak suplai 120 pax per minggu untuk staf.'
+        },
+        {
+          id: 'mkt-11',
+          title: 'Kampanye Instagram Ads & Kolaborasi Micro-Influencer Kuliner Bali',
+          channel: 'Online',
+          pillar: 'Digital Ads & Campaign',
+          priority: 'P2',
+          deadline: getRelativeDateTimeString(-216), // Selesai 9 hari lalu
+          status: 'Selesai',
+          notes: 'Meningkatkan traffic WhatsApp order sebesar 28% selama akhir pekan.'
+        },
+        {
+          id: 'mkt-12',
+          title: 'Rekap & Pembersihan Database Pelanggan Loyal Bulan Lalu (420 Kontak)',
+          channel: 'Online',
+          pillar: 'CRM / WhatsApp Broadcast',
+          priority: 'P3',
+          deadline: getRelativeDateTimeString(-360), // Selesai 15 hari lalu
+          status: 'Selesai',
+          notes: 'Segmentasi selesai untuk jadwal broadcast promo akhir tahun.'
+        }
+      ];
+    }
+
+    // Default Daily Time Blocks (08.30 - 17.00) with Marketing Pillars tags
+    function getDefaultTimeBlocks() {
+      return [
+        {
+          id: 'blk-1',
+          startHour: 8, startMin: 30,
+          endHour: 9, endMin: 15,
+          timeRange: '08.30 – 09.15',
+          title: 'Persiapan, Cek Performa Ads & Prioritas Pagi',
+          activity: 'Cek performa promo & Digital Ads kemarin, balas pesan prospek mendesak, dan tentukan 3 Target Utama (MIT) hari ini.',
+          pillars: ['Digital Ads & Campaign', 'CRM / WhatsApp Broadcast'],
+          output: 'Daftar to-do terurut & kesiapan materi canvasing/konten',
+          tag: 'Planning',
+          completed: true
+        },
+        {
+          id: 'blk-2',
+          startHour: 9, startMin: 15,
+          endHour: 11, endMin: 30,
+          timeRange: '09.15 – 11.30',
+          title: 'Deep Work: Proposal Big Order & Konsep Kampanye',
+          activity: 'Menyusun proposal penawaran B2B/event, menghitung RAB paket big order, atau merancang konsep kampanye promo. (Matikan notif non-darurat).',
+          pillars: ['Penawaran & Proposal Kemitraan', 'Big Order / B2B Canvasing'],
+          output: '1–2 draf proposal selesai / konsep promo matang',
+          tag: 'Fokus Tinggi',
+          completed: false
+        },
+        {
+          id: 'blk-3',
+          startHour: 11, startMin: 30,
+          endHour: 12, endMin: 0,
+          timeRange: '11.30 – 12.00',
+          title: 'Batching Follow-Up Prospek & WhatsApp Broadcast',
+          activity: 'Hubungi klien yang sudah dikirimi penawaran (H+1 s/d H+3), kirim WhatsApp Broadcast promo, dan update status CRM.',
+          pillars: ['CRM / WhatsApp Broadcast', 'Penawaran & Proposal Kemitraan'],
+          output: 'Minimal 5–10 prospek ter-update & broadcast terkirim',
+          tag: 'Komunikasi',
+          completed: false
+        },
+        {
+          id: 'blk-4',
+          startHour: 12, startMin: 0,
+          endHour: 13, endMin: 0,
+          timeRange: '12.00 – 13.00',
+          title: 'Istirahat & Pemulihan Energi',
+          activity: 'Makan siang dan istirahat penuh dari layar agar energi eksekusi lapangan di sesi siang tetap prima.',
+          pillars: [],
+          output: 'Energi pulih untuk sesi lapangan',
+          tag: 'Break',
+          completed: false
+        },
+        {
+          id: 'blk-5',
+          startHour: 13, startMin: 0,
+          endHour: 15, endMin: 30,
+          timeRange: '13.00 – 15.30',
+          title: 'Eksekusi Lapangan: Canvasing, Event & Outlet',
+          activity: 'Canvasing B2B/Big Order langsung ke kantor/instansi, survei lokasi event/aktivasi, atau kontrol materi POS promo di outlet.',
+          pillars: ['Big Order / B2B Canvasing', 'Event & Aktivasi', 'Outlet / POS Promo'],
+          output: 'Akuisisi prospek baru, kesiapan event & kontrol outlet',
+          tag: 'Offline Lapangan',
+          completed: false
+        },
+        {
+          id: 'blk-6',
+          startHour: 15, startMin: 30,
+          endHour: 16, endMin: 30,
+          timeRange: '15.30 – 16.30',
+          title: 'Publikasi Social Media & Buffer Time',
+          activity: 'Publikasi/penjadwalan konten Social Media, koordinasi dengan tim desain/operasional, serta ruang cadangan jika terkena macet lapangan.',
+          pillars: ['Social Media & Konten', 'Digital Ads & Campaign'],
+          output: 'Konten tayang sesuai jadwal & kendala teratasi',
+          tag: 'Online & Koordinasi',
+          completed: false
+        },
+        {
+          id: 'blk-7',
+          startHour: 16, startMin: 30,
+          endHour: 17, endMin: 0,
+          timeRange: '16.30 – 17.00',
+          title: 'Rekap Administrasi & Penutupan Harian',
+          activity: 'Input data canvasing, leads online, dan bukti transaksi hari ini ke sistem pelaporan, serta siapkan jadwal besok pagi.',
+          pillars: ['CRM / WhatsApp Broadcast', 'Big Order / B2B Canvasing'],
+          output: 'Laporan harian tercatat rapi (nol data tertinggal)',
+          tag: 'Batching Admin',
+          completed: false
+        }
+      ];
+    }
+
+    // Initialize App Data
+    function initData() {
+      const savedTasks = localStorage.getItem(STORAGE_KEY_TASKS);
+      if (savedTasks) {
+        try {
+          tasks = JSON.parse(savedTasks);
+        } catch (e) {
+          tasks = getDefaultTasks();
+        }
+      } else {
+        tasks = getDefaultTasks();
+        saveTasksToStorage();
+      }
+
+      const savedBlocks = localStorage.getItem(STORAGE_KEY_BLOCKS);
+      if (savedBlocks) {
+        try {
+          timeBlocks = JSON.parse(savedBlocks);
+        } catch (e) {
+          timeBlocks = getDefaultTimeBlocks();
+        }
+      } else {
+        timeBlocks = getDefaultTimeBlocks();
+        saveBlocksToStorage();
+      }
+
+      loadHeaderBranding();
+    }
+
+    // Editable Header Title & Subtitle Logic
+    function loadHeaderBranding() {
+      const saved = localStorage.getItem(STORAGE_KEY_BRANDING);
+      const titleEl = document.getElementById('header-brand-title');
+      const subEl = document.getElementById('header-brand-subtitle');
+      const printSubEl = document.getElementById('print-brand-subtitle');
+      if (!titleEl || !subEl) return;
+
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          if (data.title) titleEl.textContent = data.title;
+          if (data.subtitle) subEl.textContent = data.subtitle;
+        } catch (e) {}
+      }
+      if (printSubEl) {
+        printSubEl.textContent = `${titleEl.textContent} • Ringkasan Status Tugas, Overdue, Mendekati Tenggat & Time Blocking`;
+      }
+    }
+
+    function saveHeaderBranding() {
+      const titleEl = document.getElementById('header-brand-title');
+      const subEl = document.getElementById('header-brand-subtitle');
+      const printSubEl = document.getElementById('print-brand-subtitle');
+      if (!titleEl || !subEl) return;
+
+      const cleanTitle = titleEl.textContent.trim() || 'EXO drinks • Marketing Hub';
+      const cleanSub = subEl.textContent.trim() || 'Manajemen Waktu, Tenggang Waktu (Deadline) & Time Blocking Marketing';
+
+      titleEl.textContent = cleanTitle;
+      subEl.textContent = cleanSub;
+
+      if (printSubEl) {
+        printSubEl.textContent = `${cleanTitle} • Ringkasan Status Tugas, Overdue, Mendekati Tenggat & Time Blocking`;
+      }
+
+      localStorage.setItem(STORAGE_KEY_BRANDING, JSON.stringify({
+        title: cleanTitle,
+        subtitle: cleanSub
+      }));
+      showToast('Nama/judul header disimpan');
+    }
+
+    function handleHeaderKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.target.blur();
+      }
+    }
+
+    function focusHeaderTitle() {
+      const titleEl = document.getElementById('header-brand-title');
+      if (!titleEl) return;
+      titleEl.focus();
+      const range = document.createRange();
+      range.selectNodeContents(titleEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function saveTasksToStorage() {
+      localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+    }
+
+    function saveBlocksToStorage() {
+      localStorage.setItem(STORAGE_KEY_BLOCKS, JSON.stringify(timeBlocks));
+    }
+
+    // Reset Demo Data
+    function resetDemoData() {
+      tasks = getDefaultTasks();
+      saveTasksToStorage();
+      renderAll();
+      showToast('Contoh data Marketing Pillars (Offline & Online) dimuat ulang');
+    }
+
+    // =========================================================================
+    // DEADLINE CALCULATION ENGINE (OVERDUE, DUE SOON, ON TRACK, COMPLETED)
+    // =========================================================================
+    function analyzeDeadline(task) {
+      if (task.status === 'Selesai') {
+        return {
+          state: 'COMPLETED',
+          label: 'Tuntas / Selesai',
+          subLabel: 'Tepat waktu',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          dotClass: 'bg-emerald-500',
+          sortWeight: 4
+        };
+      }
+
+      const now = new Date();
+      const deadlineDate = new Date(task.deadline);
+      const diffMs = deadlineDate - now;
+      const absMs = Math.abs(diffMs);
+
+      const totalMinutes = Math.floor(absMs / (1000 * 60));
+      const days = Math.floor(totalMinutes / (60 * 24));
+      const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+      const mins = totalMinutes % 60;
+
+      // Format durasi manusiawi
+      let durationText = '';
+      if (days > 0) {
+        durationText = `${days} hari ${hours > 0 ? hours + ' jam' : ''}`.trim();
+      } else if (hours > 0) {
+        durationText = `${hours} jam ${mins > 0 ? mins + ' mnt' : ''}`.trim();
+      } else {
+        durationText = `${Math.max(1, mins)} menit`;
+      }
+
+      // 1. OVERDUE (Melewati batas waktu)
+      if (diffMs < 0) {
+        return {
+          state: 'OVERDUE',
+          label: `OVERDUE (${durationText})`,
+          subLabel: 'Segera tindak lanjuti!',
+          badgeClass: 'bg-rose-50 text-rose-700 border-rose-300 font-bold',
+          dotClass: 'bg-rose-600 animate-pulse',
+          sortWeight: 1
+        };
+      }
+
+      // Cek apakah hari yang sama atau besok
+      const isSameDay = now.toDateString() === deadlineDate.toDateString();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const isTomorrow = tomorrow.toDateString() === deadlineDate.toDateString();
+
+      // 2. DUE SOON (< 48 jam atau Hari Ini / H-1)
+      if (diffMs <= 48 * 3600 * 1000 || isSameDay || isTomorrow) {
+        let prefix = 'Mendekati Tenggat';
+        if (isSameDay) {
+          prefix = 'Tenggat Hari Ini';
+        } else if (isTomorrow) {
+          prefix = 'Besok (H-1)';
+        }
+
+        return {
+          state: 'DUE_SOON',
+          label: `${prefix} (${durationText} lagi)`,
+          subLabel: isSameDay ? 'Prioritaskan hari ini' : 'Siapkan sebelum tenggat',
+          badgeClass: 'bg-amber-50 text-amber-800 border-amber-300 font-semibold',
+          dotClass: 'bg-amber-500',
+          sortWeight: 2
+        };
+      }
+
+      // 3. ON TRACK (>= 2 hari lagi)
+      return {
+        state: 'ON_TRACK',
+        label: `Aman (${durationText} lagi)`,
+        subLabel: 'Sesuai jadwal',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200 font-medium',
+        dotClass: 'bg-indigo-500',
+        sortWeight: 3
+      };
+    }
+
+    function formatDateTimeDisplay(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '-';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // =========================================================================
+    // RENDER KPI & TASKS TABLE
+    // =========================================================================
+    function updateKPIs() {
+      let total = tasks.length;
+      let overdue = 0;
+      let dueSoon = 0;
+      let onTrack = 0;
+      let completed = 0;
+
+      tasks.forEach(t => {
+        const info = analyzeDeadline(t);
+        if (info.state === 'OVERDUE') overdue++;
+        else if (info.state === 'DUE_SOON') dueSoon++;
+        else if (info.state === 'ON_TRACK') onTrack++;
+        else if (info.state === 'COMPLETED') completed++;
+      });
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-overdue').textContent = overdue;
+      document.getElementById('kpi-duesoon').textContent = dueSoon;
+      document.getElementById('kpi-ontrack').textContent = onTrack;
+      document.getElementById('kpi-completed').textContent = completed;
+
+      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('kpi-completion-rate').textContent = `${rate}%`;
+    }
+
+    function setFilterStatus(status) {
+      currentFilterStatus = status;
+
+      // Update active style on pills
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        if (f === status) {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1';
+        } else {
+          if (f === 'OVERDUE') {
+            btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 transition-all cursor-pointer flex items-center gap-1';
+          } else if (f === 'DUE_SOON') {
+            btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/60 transition-all cursor-pointer';
+          } else if (f === 'ON_TRACK') {
+            btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60 transition-all cursor-pointer';
+          } else if (f === 'COMPLETED') {
+            btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60 transition-all cursor-pointer';
+          } else {
+            btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer';
+          }
+        }
+      });
+
+      // Switch to tasks tab if user clicked KPI card while on another tab
+      switchTab('tasks');
+      renderTasks();
+    }
+
+    function setFilterChannel(channel) {
+      currentFilterChannel = channel;
+
+      document.querySelectorAll('.channel-pill').forEach(btn => {
+        const c = btn.getAttribute('data-channel');
+        if (c === channel) {
+          if (c === 'Offline') {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1';
+          } else if (c === 'Online') {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1';
+          } else {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white shadow-xs transition-all cursor-pointer';
+          }
+        } else {
+          if (c === 'Offline') {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition-all cursor-pointer inline-flex items-center gap-1';
+          } else if (c === 'Online') {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/70 transition-all cursor-pointer inline-flex items-center gap-1';
+          } else {
+            btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer';
+          }
+        }
+      });
+
+      renderTasks();
+    }
+
+    function handleTaskDatePresetChange() {
+      const preset = document.getElementById('filter-date-preset').value;
+      const customBox = document.getElementById('custom-date-range-inputs');
+      if (preset === 'CUSTOM') {
+        customBox.classList.remove('hidden');
+        customBox.classList.add('flex');
+      } else {
+        customBox.classList.add('hidden');
+        customBox.classList.remove('flex');
+      }
+      renderTasks();
+    }
+
+    function resetAllTaskFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-pillar').value = 'ALL';
+      document.getElementById('filter-priority').value = 'ALL';
+      document.getElementById('filter-date-preset').value = 'ALL';
+      document.getElementById('filter-date-from').value = '';
+      document.getElementById('filter-date-to').value = '';
+      const customBox = document.getElementById('custom-date-range-inputs');
+      customBox.classList.add('hidden');
+      customBox.classList.remove('flex');
+
+      currentFilterChannel = 'ALL';
+      document.querySelectorAll('.channel-pill').forEach(btn => {
+        const c = btn.getAttribute('data-channel');
+        if (c === 'ALL') {
+          btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white shadow-xs transition-all cursor-pointer';
+        } else if (c === 'Offline') {
+          btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/70 transition-all cursor-pointer inline-flex items-center gap-1';
+        } else if (c === 'Online') {
+          btn.className = 'channel-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/70 transition-all cursor-pointer inline-flex items-center gap-1';
+        }
+      });
+
+      setFilterStatus('ALL');
+      showToast('Semua filter tugas berhasil direset');
+    }
+
+    function getWeekBounds(refDate) {
+      const d = new Date(refDate);
+      d.setHours(0, 0, 0, 0);
+      const day = d.getDay(); // 0 = Minggu, 1 = Senin
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      sunday.setHours(23, 59, 59, 999);
+      return { start: monday, end: sunday };
+    }
+
+    function filterByPillarFromOverview(channel, pillarName) {
+      setFilterChannel(channel);
+      document.getElementById('filter-pillar').value = pillarName;
+      switchTab('tasks');
+      renderTasks();
+    }
+
+    function filterByChannelFromOverview(channel) {
+      setFilterChannel(channel);
+      document.getElementById('filter-pillar').value = 'ALL';
+      switchTab('tasks');
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const tbody = document.getElementById('tasks-table-body');
+      const emptyState = document.getElementById('tasks-empty-state');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+      const pillarFilter = document.getElementById('filter-pillar').value;
+      const priorityFilter = document.getElementById('filter-priority').value;
+      const datePreset = document.getElementById('filter-date-preset').value;
+      const dateFromVal = document.getElementById('filter-date-from').value;
+      const dateToVal = document.getElementById('filter-date-to').value;
+
+      const now = new Date();
+      const thisWeekBounds = getWeekBounds(now);
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+      // Enrich with deadline info and sort (Overdue first -> Due Soon -> On Track -> Completed)
+      const enriched = tasks.map(t => ({
+        ...t,
+        deadlineInfo: analyzeDeadline(t)
+      })).sort((a, b) => {
+        if (a.deadlineInfo.sortWeight !== b.deadlineInfo.sortWeight) {
+          return a.deadlineInfo.sortWeight - b.deadlineInfo.sortWeight;
+        }
+        return new Date(a.deadline) - new Date(b.deadline);
+      });
+
+      // Apply multi-filters
+      const filtered = enriched.filter(t => {
+        if (currentFilterStatus !== 'ALL' && t.deadlineInfo.state !== currentFilterStatus) {
+          return false;
+        }
+        if (currentFilterChannel !== 'ALL' && t.channel !== currentFilterChannel) {
+          return false;
+        }
+        if (pillarFilter !== 'ALL' && t.pillar !== pillarFilter) {
+          return false;
+        }
+        if (priorityFilter !== 'ALL' && t.priority !== priorityFilter) {
+          return false;
+        }
+
+        // Date range check
+        const taskDate = new Date(t.deadline);
+        if (!isNaN(taskDate.getTime())) {
+          if (datePreset === 'THIS_WEEK') {
+            if (taskDate < thisWeekBounds.start || taskDate > thisWeekBounds.end) return false;
+          } else if (datePreset === 'THIS_MONTH') {
+            if (taskDate < monthStart || taskDate > monthEnd) return false;
+          } else if (datePreset === 'CUSTOM') {
+            if (dateFromVal) {
+              const fromD = new Date(dateFromVal + 'T00:00:00');
+              if (taskDate < fromD) return false;
+            }
+            if (dateToVal) {
+              const toD = new Date(dateToVal + 'T23:59:59');
+              if (taskDate > toD) return false;
+            }
+          }
+        }
+
+        if (searchQuery) {
+          const matchTitle = t.title.toLowerCase().includes(searchQuery);
+          const matchNotes = (t.notes || '').toLowerCase().includes(searchQuery);
+          const matchPillar = (t.pillar || '').toLowerCase().includes(searchQuery);
+          const matchChannel = (t.channel || '').toLowerCase().includes(searchQuery);
+          if (!matchTitle && !matchNotes && !matchPillar && !matchChannel) return false;
+        }
+        return true;
+      });
+
+      // Update task counter indicator
+      const counterEl = document.getElementById('task-filter-counter');
+      if (counterEl) {
+        counterEl.innerHTML = `Menampilkan <strong class="text-slate-900">${filtered.length}</strong> dari <strong class="text-slate-900">${tasks.length}</strong> tugas`;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(task => {
+        const isDone = task.status === 'Selesai';
+        const dInfo = task.deadlineInfo;
+
+        // Row highlight for Overdue
+        const rowBg = isDone
+          ? 'bg-slate-50/60 opacity-75'
+          : dInfo.state === 'OVERDUE'
+            ? 'bg-rose-50/35 hover:bg-rose-50/60'
+            : 'hover:bg-brand-50/30';
+
+        // Channel Badge (Offline vs Online)
+        const channelBadge = task.channel === 'Online'
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200/80"><i data-lucide="globe" class="w-2.5 h-2.5"></i> ONLINE</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200/80"><i data-lucide="store" class="w-2.5 h-2.5"></i> OFFLINE</span>`;
+
+        // Pillar Badge
+        const pillarBadgeClass = getPillarStyle(task.pillar);
+
+        // Priority Badge
+        let prioBadge = '';
+        if (task.priority === 'P1') {
+          prioBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">High • P1</span>`;
+        } else if (task.priority === 'P2') {
+          prioBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-100 text-brand-800">Medium • P2</span>`;
+        } else {
+          prioBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">Low • P3</span>`;
+        }
+
+        // Status Select Styling
+        let statusSelectClass = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (task.status === 'Selesai') statusSelectClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold';
+        else if (task.status === 'Berjalan') statusSelectClass = 'bg-indigo-50 text-indigo-700 border-indigo-200 font-semibold';
+        else if (task.status === 'Menunggu Follow-Up') statusSelectClass = 'bg-amber-50 text-amber-800 border-amber-200 font-semibold';
+
+        return `
+          <tr class="${rowBg} transition-colors group">
+            <!-- Checkbox -->
+            <td class="py-3.5 pl-4 pr-2 text-center align-top no-print">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')"
+                class="w-4 h-4 mt-1 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" title="Tandai Selesai">
+            </td>
+
+            <!-- Channel, Pillar & Nama Tugas -->
+            <td class="py-3.5 px-3 align-top">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                ${channelBadge}
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${pillarBadgeClass}">
+                  ${escapeHtml(task.pillar || 'Umum')}
+                </span>
+              </div>
+              <div class="font-semibold text-sm ${isDone ? 'line-through text-slate-400' : 'text-slate-900'} leading-snug">
+                ${escapeHtml(task.title)}
+              </div>
+              ${task.notes ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(task.notes)}</p>` : ''}
+            </td>
+
+            <!-- Prioritas -->
+            <td class="py-3.5 px-3 align-top">
+              ${prioBadge}
+            </td>
+
+            <!-- Batas Waktu -->
+            <td class="py-3.5 px-3 align-top">
+              <div class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                <span>${formatDateTimeDisplay(task.deadline)}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5 pl-5">WITA</div>
+            </td>
+
+            <!-- Keterangan Sisa Waktu / Overdue -->
+            <td class="py-3.5 px-3 align-top">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border ${dInfo.badgeClass}">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dInfo.dotClass}"></span>
+                <span>${dInfo.label}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1 pl-1">${dInfo.subLabel}</div>
+            </td>
+
+            <!-- Status Dropdown -->
+            <td class="py-3.5 px-3 align-top">
+              <select onchange="quickChangeStatus('${task.id}', this.value)" class="px-2.5 py-1.5 rounded-xl text-xs border ${statusSelectClass} focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer w-full">
+                <option value="Belum Mulai" ${task.status === 'Belum Mulai' ? 'selected' : ''}>Belum Mulai</option>
+                <option value="Berjalan" ${task.status === 'Berjalan' ? 'selected' : ''}>Berjalan</option>
+                <option value="Menunggu Follow-Up" ${task.status === 'Menunggu Follow-Up' ? 'selected' : ''}>Menunggu Follow-Up</option>
+                <option value="Selesai" ${task.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              </select>
+            </td>
+
+            <!-- Aksi -->
+            <td class="py-3.5 pl-3 pr-4 text-right align-top no-print">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button onclick="openTaskModal('${task.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer" title="Edit Tugas">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteTask('${task.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus Tugas">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MARKETING PILLARS OVERVIEW RENDERER (OFFLINE & ONLINE)
+    // =========================================================================
+    function renderPillarsOverview() {
+      const channelCardsEl = document.getElementById('channel-overview-cards');
+      const offlineGridEl = document.getElementById('offline-pillars-grid');
+      const onlineGridEl = document.getElementById('online-pillars-grid');
+
+      if (!channelCardsEl || !offlineGridEl || !onlineGridEl) return;
+
+      const enrichedTasks = tasks.map(t => ({
+        ...t,
+        deadlineInfo: analyzeDeadline(t)
+      }));
+
+      // Render Top Comparison Cards (Offline vs Online)
+      const channels = [
+        {
+          key: 'Offline',
+          title: 'Offline Marketing Channel',
+          subtitle: 'Event, Big Order B2B, Proposal Kemitraan & Outlet POS',
+          icon: 'store',
+          cardBorder: 'border-amber-200/90',
+          iconBg: 'bg-amber-100 text-amber-700',
+          barColor: 'bg-amber-500',
+          btnClass: 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+        },
+        {
+          key: 'Online',
+          title: 'Online Marketing Channel',
+          subtitle: 'Social Media, Digital Ads & WhatsApp/CRM Broadcast',
+          icon: 'globe',
+          cardBorder: 'border-sky-200/90',
+          iconBg: 'bg-sky-100 text-sky-700',
+          barColor: 'bg-sky-500',
+          btnClass: 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200'
+        }
+      ];
+
+      channelCardsEl.innerHTML = channels.map(ch => {
+        const chTasks = enrichedTasks.filter(t => t.channel === ch.key);
+        const total = chTasks.length;
+        const done = chTasks.filter(t => t.status === 'Selesai').length;
+        const overdue = chTasks.filter(t => t.deadlineInfo.state === 'OVERDUE').length;
+        const dueSoon = chTasks.filter(t => t.deadlineInfo.state === 'DUE_SOON').length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        return `
+          <div onclick="filterByChannelFromOverview('${ch.key}')" class="bg-white rounded-2xl p-5 border ${ch.cardBorder} shadow-sm hover:shadow-md transition-all cursor-pointer print-shadow-none">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl ${ch.iconBg} flex items-center justify-center shrink-0">
+                  <i data-lucide="${ch.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-slate-900">${ch.title}</h3>
+                  <p class="text-xs text-slate-500">${ch.subtitle}</p>
+                </div>
+              </div>
+              <span class="font-display font-extrabold text-xl text-slate-900">${pct}%</span>
+            </div>
+
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-3.5">
+              <div class="${ch.barColor} h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md font-semibold bg-slate-100 text-slate-700">${total} Total</span>
+                <span class="px-2 py-0.5 rounded-md font-semibold bg-emerald-50 text-emerald-700">${done} Selesai</span>
+                ${overdue > 0 ? `<span class="px-2 py-0.5 rounded-md font-bold bg-rose-50 text-rose-700">${overdue} Overdue</span>` : ''}
+                ${dueSoon > 0 ? `<span class="px-2 py-0.5 rounded-md font-semibold bg-amber-50 text-amber-800">${dueSoon} H-1/Hari Ini</span>` : ''}
+              </div>
+              <span class="font-bold text-brand-700 inline-flex items-center gap-1">
+                Filter <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Helper to render individual pillar cards
+      const buildPillarCards = (channelKey, pillarList) => {
+        return pillarList.map(p => {
+          const pTasks = enrichedTasks.filter(t => t.pillar === p.name);
+          const total = pTasks.length;
+          const done = pTasks.filter(t => t.status === 'Selesai').length;
+          const overdue = pTasks.filter(t => t.deadlineInfo.state === 'OVERDUE').length;
+          const dueSoon = pTasks.filter(t => t.deadlineInfo.state === 'DUE_SOON').length;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+          return `
+            <div onclick="filterByPillarFromOverview('${channelKey}', '${escapeHtml(p.name)}')" class="rounded-xl p-4 bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-brand-300 shadow-2xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="w-8 h-8 rounded-lg border ${p.badgeClass} flex items-center justify-center shrink-0">
+                    <i data-lucide="${p.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-xs font-extrabold text-slate-700">${done}/${total} Tuntas</span>
+                </div>
+                <h4 class="font-display font-bold text-sm text-slate-900 leading-snug">${escapeHtml(p.name)}</h4>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${escapeHtml(p.desc)}</p>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-slate-200/60">
+                <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                  <div class="bg-brand-600 h-1.5 rounded-full transition-all" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <div class="flex items-center gap-1.5">
+                    ${overdue > 0
+                      ? `<span class="font-bold text-rose-600">${overdue} Overdue</span>`
+                      : dueSoon > 0
+                        ? `<span class="font-semibold text-amber-700">${dueSoon} Mendekati</span>`
+                        : `<span class="text-slate-500">${total} Tugas</span>`
+                    }
+                  </div>
+                  <span class="font-bold text-brand-700">Lihat &rarr;</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      offlineGridEl.innerHTML = buildPillarCards('Offline', MARKETING_PILLARS_CONFIG.Offline);
+      onlineGridEl.innerHTML = buildPillarCards('Online', MARKETING_PILLARS_CONFIG.Online);
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // WEEKLY & MONTHLY REPORT ENGINE
+    // =========================================================================
+    function initReportControls() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const monthStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+
+      const weekInput = document.getElementById('rep-week-date');
+      const monthInput = document.getElementById('rep-month-picker');
+      const customFromInput = document.getElementById('rep-custom-from');
+      const customToInput = document.getElementById('rep-custom-to');
+
+      if (weekInput && !weekInput.value) weekInput.value = todayStr;
+      if (monthInput && !monthInput.value) monthInput.value = monthStr;
+      if (customFromInput && !customFromInput.value) {
+        const bounds = getWeekBounds(now);
+        customFromInput.value = `${bounds.start.getFullYear()}-${pad(bounds.start.getMonth() + 1)}-${pad(bounds.start.getDate())}`;
+      }
+      if (customToInput && !customToInput.value) customToInput.value = todayStr;
+    }
+
+    function setReportMode(mode) {
+      currentReportMode = mode;
+      const btnW = document.getElementById('rep-mode-weekly');
+      const btnM = document.getElementById('rep-mode-monthly');
+      const btnC = document.getElementById('rep-mode-custom');
+      const ctrlW = document.getElementById('rep-weekly-controls');
+      const ctrlM = document.getElementById('rep-monthly-controls');
+      const ctrlC = document.getElementById('rep-custom-controls');
+
+      const activeBtnClass = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition-all cursor-pointer';
+      const inactiveBtnClass = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+
+      btnW.className = mode === 'WEEKLY' ? activeBtnClass : inactiveBtnClass;
+      btnM.className = mode === 'MONTHLY' ? activeBtnClass : inactiveBtnClass;
+      btnC.className = mode === 'CUSTOM' ? activeBtnClass : inactiveBtnClass;
+
+      [
+        { key: 'WEEKLY', el: ctrlW },
+        { key: 'MONTHLY', el: ctrlM },
+        { key: 'CUSTOM', el: ctrlC }
+      ].forEach(item => {
+        if (item.key === mode) {
+          item.el.classList.remove('hidden');
+          item.el.classList.add('flex');
+        } else {
+          item.el.classList.add('hidden');
+          item.el.classList.remove('flex');
+        }
+      });
+
+      renderReport();
+    }
+
+    function shiftReportWeek(daysDelta) {
+      const weekInput = document.getElementById('rep-week-date');
+      const base = weekInput.value ? new Date(weekInput.value + 'T00:00:00') : new Date();
+      base.setDate(base.getDate() + daysDelta);
+      const pad = (n) => String(n).padStart(2, '0');
+      weekInput.value = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+      renderReport();
+    }
+
+    function formatShortDateIndo(dateObj) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function formatMonthYearIndo(year, monthIdx) {
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      return `${months[monthIdx]} ${year}`;
+    }
+
+    function extractPipelinePaxCount(text) {
+      if (!text) return 0;
+      const matches = text.match(/(\d+)\s*(pax|box|kontak|voucher|kantor)/gi);
+      if (!matches) return 0;
+      return matches.reduce((sum, item) => {
+        const num = parseInt(item, 10);
+        return sum + (isNaN(num) ? 0 : num);
+      }, 0);
+    }
+
+    function renderReport() {
+      initReportControls();
+      let startDate, endDate, periodTitle, bannerTitle, bannerBadge;
+
+      if (currentReportMode === 'WEEKLY') {
+        const val = document.getElementById('rep-week-date').value;
+        const refDate = val ? new Date(val + 'T00:00:00') : new Date();
+        const bounds = getWeekBounds(refDate);
+        startDate = bounds.start;
+        endDate = bounds.end;
+        periodTitle = `${formatShortDateIndo(startDate)} – ${formatShortDateIndo(endDate)}`;
+        bannerTitle = `Laporan Performa Mingguan (${periodTitle})`;
+        bannerBadge = 'WEEKLY MARKETING REPORT';
+      } else if (currentReportMode === 'MONTHLY') {
+        const val = document.getElementById('rep-month-picker').value;
+        const [yStr, mStr] = val ? val.split('-') : [new Date().getFullYear(), new Date().getMonth() + 1];
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10) - 1;
+        startDate = new Date(y, m, 1, 0, 0, 0, 0);
+        endDate = new Date(y, m + 1, 0, 23, 59, 59, 999);
+        periodTitle = formatMonthYearIndo(y, m);
+        bannerTitle = `Laporan Performa Bulanan — ${periodTitle}`;
+        bannerBadge = 'MONTHLY MARKETING REPORT';
+      } else {
+        const fromVal = document.getElementById('rep-custom-from').value;
+        const toVal = document.getElementById('rep-custom-to').value;
+        startDate = fromVal ? new Date(fromVal + 'T00:00:00') : new Date(0);
+        endDate = toVal ? new Date(toVal + 'T23:59:59.999') : new Date(8640000000000000);
+        if (startDate > endDate) {
+          const temp = startDate;
+          startDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 0, 0, 0, 0);
+          endDate = new Date(temp.getFullYear(), temp.getMonth(), temp.getDate(), 23, 59, 59, 999);
+        }
+        periodTitle = `${formatShortDateIndo(startDate)} – ${formatShortDateIndo(endDate)}`;
+        bannerTitle = `Laporan Performa Custom (${periodTitle})`;
+        bannerBadge = 'CUSTOM PERIOD MARKETING REPORT';
+      }
+
+      document.getElementById('rep-period-label').textContent = periodTitle;
+      document.getElementById('rep-banner-title').textContent = bannerTitle;
+      document.getElementById('rep-banner-badge').textContent = bannerBadge;
+
+      // Filter tasks within selected period
+      const periodTasks = tasks.filter(t => {
+        const d = new Date(t.deadline);
+        return !isNaN(d.getTime()) && d >= startDate && d <= endDate;
+      }).map(t => ({
+        ...t,
+        deadlineInfo: analyzeDeadline(t)
+      }));
+
+      const total = periodTasks.length;
+      const completedTasks = periodTasks.filter(t => t.status === 'Selesai');
+      const overdueTasks = periodTasks.filter(t => t.deadlineInfo.state === 'OVERDUE');
+      const activeTasks = periodTasks.filter(t => t.status !== 'Selesai' && t.deadlineInfo.state !== 'OVERDUE');
+      const completionRate = total > 0 ? Math.round((completedTasks.length / total) * 100) : 0;
+
+      // Calculate estimated pipeline quantity (pax/box/leads)
+      const totalPipelineQty = periodTasks.reduce((acc, t) => {
+        return acc + extractPipelinePaxCount(`${t.title} ${t.notes || ''}`);
+      }, 0);
+
+      // Update KPI Cards
+      document.getElementById('rep-kpi-total').textContent = total;
+      document.getElementById('rep-kpi-completed').textContent = completedTasks.length;
+      document.getElementById('rep-kpi-rate-badge').textContent = `${completionRate}%`;
+      document.getElementById('rep-banner-rate').textContent = `${completionRate}%`;
+      document.getElementById('rep-kpi-overdue').textContent = overdueTasks.length;
+      document.getElementById('rep-kpi-active').textContent = activeTasks.length;
+      document.getElementById('rep-kpi-pipeline').textContent = totalPipelineQty > 0 ? totalPipelineQty.toLocaleString('id-ID') : '-';
+      document.getElementById('rep-kpi-pipeline-sub').textContent = totalPipelineQty > 0 ? 'Unit pax / box / leads terdeteksi' : 'Tidak ada angka kuantitas';
+
+      // Channel split badges
+      const offlineCount = periodTasks.filter(t => t.channel === 'Offline').length;
+      const onlineCount = periodTasks.filter(t => t.channel === 'Online').length;
+      document.getElementById('rep-channel-split-badges').innerHTML = `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold bg-amber-50 text-amber-800 border border-amber-200">
+          <i data-lucide="store" class="w-3.5 h-3.5"></i> Offline: ${offlineCount} tugas
+        </span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold bg-sky-50 text-sky-800 border border-sky-200">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i> Online: ${onlineCount} tugas
+        </span>
+      `;
+
+      // Pillar Breakdown Table
+      const allPillars = [
+        ...MARKETING_PILLARS_CONFIG.Offline.map(p => ({ ...p, channel: 'Offline' })),
+        ...MARKETING_PILLARS_CONFIG.Online.map(p => ({ ...p, channel: 'Online' }))
+      ];
+
+      const pillarTbody = document.getElementById('rep-pillar-table-body');
+      pillarTbody.innerHTML = allPillars.map(p => {
+        const pTasks = periodTasks.filter(t => t.pillar === p.name);
+        const pTotal = pTasks.length;
+        const pDone = pTasks.filter(t => t.status === 'Selesai').length;
+        const pOverdue = pTasks.filter(t => t.deadlineInfo.state === 'OVERDUE').length;
+        const pActive = pTotal - pDone - pOverdue;
+        const pct = pTotal > 0 ? Math.round((pDone / pTotal) * 100) : 0;
+
+        const chBadge = p.channel === 'Online'
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">ONLINE</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">OFFLINE</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">${chBadge}</td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${p.badgeClass}">
+                ${escapeHtml(p.name)}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-800">${pTotal}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-emerald-600">${pDone}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-indigo-600">${pActive}</td>
+            <td class="py-2.5 px-3 text-center font-bold ${pOverdue > 0 ? 'text-rose-600' : 'text-slate-400'}">${pOverdue}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="bg-brand-600 h-2 rounded-full transition-all" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-bold text-slate-700 w-9 text-right">${pct}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Executive Lists: Completed Tasks
+      document.getElementById('rep-done-count-badge').textContent = `${completedTasks.length} Selesai`;
+      const completedListEl = document.getElementById('rep-completed-list');
+      if (completedTasks.length === 0) {
+        completedListEl.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">Belum ada tugas yang selesai pada periode ini.</p>`;
+      } else {
+        completedListEl.innerHTML = completedTasks.map(t => `
+          <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/70">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${getPillarStyle(t.pillar)}">${escapeHtml(t.pillar)}</span>
+              <span class="text-[10px] font-medium text-slate-500">${formatDateTimeDisplay(t.deadline)}</span>
+            </div>
+            <div class="font-semibold text-xs text-slate-900">${escapeHtml(t.title)}</div>
+            ${t.notes ? `<p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(t.notes)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Executive Lists: Overdue & Pending Priority Issues
+      const issueTasks = [...overdueTasks, ...activeTasks.filter(t => t.priority === 'P1' || t.deadlineInfo.state === 'DUE_SOON')];
+      document.getElementById('rep-issue-count-badge').textContent = `${issueTasks.length} Item`;
+      const issuesListEl = document.getElementById('rep-issues-list');
+      if (issueTasks.length === 0) {
+        issuesListEl.innerHTML = `<p class="text-xs text-emerald-600 font-medium py-4 text-center">Tidak ada kendala overdue maupun tugas mendesak yang tertunda.</p>`;
+      } else {
+        issuesListEl.innerHTML = issueTasks.map(t => {
+          const isOverdue = t.deadlineInfo.state === 'OVERDUE';
+          return `
+            <div class="p-3 rounded-xl ${isOverdue ? 'bg-rose-50/60 border-rose-200' : 'bg-amber-50/50 border-amber-200'} border">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isOverdue ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">
+                  ${t.deadlineInfo.label}
+                </span>
+                <span class="text-[10px] font-semibold text-slate-600">${escapeHtml(t.pillar)}</span>
+              </div>
+              <div class="font-semibold text-xs text-slate-900">${escapeHtml(t.title)}</div>
+              ${t.notes ? `<p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(t.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function printExecutiveReport() {
+      switchTab('reports');
+      renderReport();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // Helper: Get active report period metadata & filtered tasks
+    function getActiveReportDataset() {
+      initReportControls();
+      let startDate, endDate, periodTitle, modeLabel, fileSlug;
+
+      if (currentReportMode === 'WEEKLY') {
+        const val = document.getElementById('rep-week-date').value;
+        const refDate = val ? new Date(val + 'T00:00:00') : new Date();
+        const bounds = getWeekBounds(refDate);
+        startDate = bounds.start;
+        endDate = bounds.end;
+        periodTitle = `${formatShortDateIndo(startDate)} - ${formatShortDateIndo(endDate)}`;
+        modeLabel = 'Laporan Mingguan';
+        fileSlug = `Mingguan_${val || 'Aktif'}`;
+      } else if (currentReportMode === 'MONTHLY') {
+        const val = document.getElementById('rep-month-picker').value;
+        const [yStr, mStr] = val ? val.split('-') : [new Date().getFullYear(), new Date().getMonth() + 1];
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10) - 1;
+        startDate = new Date(y, m, 1, 0, 0, 0, 0);
+        endDate = new Date(y, m + 1, 0, 23, 59, 59, 999);
+        periodTitle = formatMonthYearIndo(y, m);
+        modeLabel = 'Laporan Bulanan';
+        fileSlug = `Bulanan_${val || 'Aktif'}`;
+      } else {
+        const fromVal = document.getElementById('rep-custom-from').value;
+        const toVal = document.getElementById('rep-custom-to').value;
+        startDate = fromVal ? new Date(fromVal + 'T00:00:00') : new Date(0);
+        endDate = toVal ? new Date(toVal + 'T23:59:59.999') : new Date(8640000000000000);
+        if (startDate > endDate) {
+          const temp = startDate;
+          startDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 0, 0, 0, 0);
+          endDate = new Date(temp.getFullYear(), temp.getMonth(), temp.getDate(), 23, 59, 59, 999);
+        }
+        periodTitle = `${formatShortDateIndo(startDate)} - ${formatShortDateIndo(endDate)}`;
+        modeLabel = 'Laporan Custom';
+        fileSlug = `Custom_${fromVal || 'Awal'}_sd_${toVal || 'Akhir'}`;
+      }
+
+      const periodTasks = tasks.filter(t => {
+        const d = new Date(t.deadline);
+        return !isNaN(d.getTime()) && d >= startDate && d <= endDate;
+      }).map(t => ({
+        ...t,
+        deadlineInfo: analyzeDeadline(t)
+      })).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+      const total = periodTasks.length;
+      const completedTasks = periodTasks.filter(t => t.status === 'Selesai');
+      const overdueTasks = periodTasks.filter(t => t.deadlineInfo.state === 'OVERDUE');
+      const activeTasks = periodTasks.filter(t => t.status !== 'Selesai' && t.deadlineInfo.state !== 'OVERDUE');
+      const completionRate = total > 0 ? Math.round((completedTasks.length / total) * 100) : 0;
+      const totalPipelineQty = periodTasks.reduce((acc, t) => acc + extractPipelinePaxCount(`${t.title} ${t.notes || ''}`), 0);
+
+      return {
+        modeLabel,
+        periodTitle,
+        fileSlug,
+        periodTasks,
+        total,
+        completedTasks,
+        overdueTasks,
+        activeTasks,
+        completionRate,
+        totalPipelineQty
+      };
+    }
+
+    // Trigger file download helper
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // 1. Export to Excel / CSV (.csv with UTF-8 BOM so Excel opens Indonesian characters cleanly)
+    function downloadReportCSV() {
+      const data = getActiveReportDataset();
+      const escCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+
+      const lines = [
+        [escCsv(`${data.modeLabel.toUpperCase()} MARKETING`), escCsv(`Periode: ${data.periodTitle}`)],
+        [escCsv('Total Tugas'), escCsv(data.total), escCsv('Selesai'), escCsv(data.completedTasks.length), escCsv('Completion Rate'), escCsv(`${data.completionRate}%`), escCsv('Overdue'), escCsv(data.overdueTasks.length), escCsv('Estimasi Pipeline (Pax/Leads)'), escCsv(data.totalPipelineQty)],
+        [],
+        [
+          escCsv('No'),
+          escCsv('Channel'),
+          escCsv('Marketing Pillar'),
+          escCsv('Nama Tugas / Aktivitas'),
+          escCsv('Prioritas'),
+          escCsv('Batas Waktu (Deadline)'),
+          escCsv('Status Kerja'),
+          escCsv('Keterangan Tenggang Waktu'),
+          escCsv('Target Output / Catatan')
+        ]
+      ];
+
+      if (data.periodTasks.length === 0) {
+        lines.push([escCsv('-'), escCsv('-'), escCsv('-'), escCsv('Tidak ada tugas pada periode ini'), escCsv('-'), escCsv('-'), escCsv('-'), escCsv('-'), escCsv('-')]);
+      } else {
+        data.periodTasks.forEach((t, idx) => {
+          lines.push([
+            escCsv(idx + 1),
+            escCsv(t.channel),
+            escCsv(t.pillar),
+            escCsv(t.title),
+            escCsv(t.priority),
+            escCsv(formatDateTimeDisplay(t.deadline)),
+            escCsv(t.status),
+            escCsv(t.deadlineInfo.label),
+            escCsv(t.notes || '-')
+          ]);
+        });
+      }
+
+      const csvContent = '\uFEFF' + lines.map(row => row.join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerFileDownload(blob, `Laporan_Marketing_${data.fileSlug}.csv`);
+      showToast(`File Excel (.CSV) ${data.modeLabel} berhasil diunduh`);
+    }
+
+    // 2. Export to Microsoft Word (.doc)
+    function downloadReportWord() {
+      const data = getActiveReportDataset();
+      const allPillars = [
+        ...MARKETING_PILLARS_CONFIG.Offline.map(p => ({ ...p, channel: 'Offline' })),
+        ...MARKETING_PILLARS_CONFIG.Online.map(p => ({ ...p, channel: 'Online' }))
+      ];
+
+      const pillarRowsHtml = allPillars.map(p => {
+        const pTasks = data.periodTasks.filter(t => t.pillar === p.name);
+        const pTotal = pTasks.length;
+        const pDone = pTasks.filter(t => t.status === 'Selesai').length;
+        const pOverdue = pTasks.filter(t => t.deadlineInfo.state === 'OVERDUE').length;
+        const pct = pTotal > 0 ? Math.round((pDone / pTotal) * 100) : 0;
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${p.channel}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(p.name)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${pTotal}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${pDone}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;color:${pOverdue > 0 ? '#dc2626' : '#334155'};">${pOverdue}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;"><strong>${pct}%</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      const taskRowsHtml = data.periodTasks.length === 0
+        ? `<tr><td colspan="6" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;">Tidak ada tugas terdaftar pada periode ini.</td></tr>`
+        : data.periodTasks.map((t, i) => `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${i + 1}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>[${t.channel}]</strong> ${escapeHtml(t.pillar)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">
+              <strong>${escapeHtml(t.title)}</strong>
+              ${t.notes ? `<br><span style="font-size:11px;color:#475569;">Catatan: ${escapeHtml(t.notes)}</span>` : ''}
+            </td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${formatDateTimeDisplay(t.deadline)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(t.status)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;color:${t.deadlineInfo.state === 'OVERDUE' ? '#dc2626' : '#0f172a'};">${escapeHtml(t.deadlineInfo.label)}</td>
+          </tr>
+        `).join('');
+
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${data.modeLabel} Marketing - EXO drinks</title></head>
+        <body style="font-family:Arial,sans-serif;font-size:12px;color:#1e293b;">
+          <h2 style="color:#3b0d4c;margin-bottom:4px;">EXO DRINKS — ${data.modeLabel.toUpperCase()} PERFORMA MARKETING</h2>
+          <p style="margin-top:0;color:#475569;"><strong>Periode:</strong> ${data.periodTitle} &nbsp;|&nbsp; <strong>Dicetak:</strong> ${new Date().toLocaleString('id-ID')}</p>
+          <hr style="border:none;border-top:2px solid #3b0d4c;margin:12px 0;">
+
+          <h3 style="color:#1e293b;margin-bottom:6px;">1. Ringkasan Eksekutif (KPI)</h3>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+            <tr style="background:#faf5fc;">
+              <th style="border:1px solid #cbd5e1;padding:8px;">Total Tugas</th>
+              <th style="border:1px solid #cbd5e1;padding:8px;">Selesai Tuntas</th>
+              <th style="border:1px solid #cbd5e1;padding:8px;">Completion Rate</th>
+              <th style="border:1px solid #cbd5e1;padding:8px;">Tugas Overdue</th>
+              <th style="border:1px solid #cbd5e1;padding:8px;">Estimasi Pipeline (Pax/Leads)</th>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-size:14px;"><strong>${data.total}</strong></td>
+              <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-size:14px;color:#059669;"><strong>${data.completedTasks.length}</strong></td>
+              <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-size:14px;color:#3b0d4c;"><strong>${data.completionRate}%</strong></td>
+              <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-size:14px;color:#dc2626;"><strong>${data.overdueTasks.length}</strong></td>
+              <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-size:14px;"><strong>${data.totalPipelineQty.toLocaleString('id-ID')}</strong></td>
+            </tr>
+          </table>
+
+          <h3 style="color:#1e293b;margin-bottom:6px;">2. Breakdown per Marketing Pillar (Offline & Online)</h3>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Channel</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Marketing Pillar</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;">Total</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;">Selesai</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;">Overdue</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;">Progres</th>
+            </tr>
+            ${pillarRowsHtml}
+          </table>
+
+          <h3 style="color:#1e293b;margin-bottom:6px;">3. Rincian Daftar Tugas & Status Tenggang Waktu</h3>
+          <table style="width:100%;border-collapse:collapse;">
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;">No</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Channel & Pillar</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Aktivitas & Catatan</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Deadline</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Status</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;">Keterangan Waktu</th>
+            </tr>
+            ${taskRowsHtml}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+      triggerFileDownload(blob, `Laporan_Marketing_${data.fileSlug}.doc`);
+      showToast(`Dokumen Word (.DOC) ${data.modeLabel} berhasil diunduh`);
+    }
+
+    // 3. Copy Formatted Text Summary for WhatsApp / Email
+    function copyWhatsAppReportSummary() {
+      const data = getActiveReportDataset();
+      const doneLines = data.completedTasks.length > 0
+        ? data.completedTasks.map((t, i) => `  ${i + 1}. [${t.pillar}] ${t.title}`).join('\n')
+        : '  - Belum ada tugas selesai pada periode ini';
+
+      const issueLines = data.overdueTasks.length > 0
+        ? data.overdueTasks.map((t, i) => `  ${i + 1}. [${t.pillar}] ${t.title} (${t.deadlineInfo.label})`).join('\n')
+        : '  - Tidak ada tugas overdue (Aman)';
+
+      const summaryText = [
+        `*${data.modeLabel.toUpperCase()} MARKETING*`,
+        `Periode: ${data.periodTitle}`,
+        `------------------------------------`,
+        `*RINGKASAN CAPAIAN:*`,
+        `• Total Tugas Terjadwal: ${data.total} tugas`,
+        `• Selesai Tuntas: ${data.completedTasks.length} (${data.completionRate}%)`,
+        `• Aktif / Berjalan: ${data.activeTasks.length} tugas`,
+        `• Overdue (Terlambat): ${data.overdueTasks.length} tugas`,
+        `• Estimasi Pipeline/Leads: ${data.totalPipelineQty.toLocaleString('id-ID')} unit`,
+        ``,
+        `*PENCAPAIAN SELESAI:*`,
+        doneLines,
+        ``,
+        `*PERHATIAN / OVERDUE:*`,
+        issueLines
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summaryText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan laporan disalin! Siap ditempel ke WhatsApp/Email');
+      } catch (err) {
+        showToast('Gagal menyalin teks laporan');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION & CLOCK
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['tasks', 'pillars', 'schedule', 'matrix', 'reports'];
+      tabs.forEach(t => {
+        const contentEl = document.getElementById(`tab-content-${t}`);
+        const btnEl = document.getElementById(`tab-btn-${t}`);
+        if (!contentEl || !btnEl) return;
+        if (t === tabName) {
+          contentEl.classList.remove('hidden');
+          btnEl.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-brand-600 text-white shadow-sm';
+        } else {
+          contentEl.classList.add('hidden');
+          btnEl.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer';
+        }
+      });
+      if (tabName === 'reports') {
+        renderReport();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TASK CRUD OPERATIONS
+    // =========================================================================
+    function syncPillarOptionsByChannel(selectedPillar = null) {
+      const channel = document.getElementById('task-channel').value;
+      const pillarSelect = document.getElementById('task-pillar');
+      const options = MARKETING_PILLARS_CONFIG[channel] || [];
+
+      pillarSelect.innerHTML = options.map(p =>
+        `<option value="${escapeHtml(p.name)}" ${selectedPillar === p.name ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+      ).join('');
+    }
+
+    function openTaskModal(taskId = null) {
+      const modal = document.getElementById('task-modal');
+      const titleEl = document.getElementById('modal-title');
+      const form = document.getElementById('task-form');
+
+      if (taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        titleEl.textContent = 'Edit Tugas Marketing';
+        document.getElementById('task-id').value = task.id;
+        document.getElementById('task-title').value = task.title;
+        document.getElementById('task-channel').value = task.channel || 'Offline';
+        syncPillarOptionsByChannel(task.pillar);
+        document.getElementById('task-priority').value = task.priority;
+        document.getElementById('task-deadline').value = task.deadline;
+        document.getElementById('task-status').value = task.status;
+        document.getElementById('task-notes').value = task.notes || '';
+      } else {
+        titleEl.textContent = 'Tambah Tugas Marketing Baru';
+        form.reset();
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-channel').value = 'Offline';
+        syncPillarOptionsByChannel();
+        // Default deadline 4 jam dari sekarang
+        document.getElementById('task-deadline').value = getRelativeDateTimeString(4);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('task-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title').value.trim();
+      const channel = document.getElementById('task-channel').value;
+      const pillar = document.getElementById('task-pillar').value;
+      const priority = document.getElementById('task-priority').value;
+      const deadline = document.getElementById('task-deadline').value;
+      const status = document.getElementById('task-status').value;
+      const notes = document.getElementById('task-notes').value.trim();
+
+      if (!title || !deadline) return;
+
+      if (id) {
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          tasks[idx] = { ...tasks[idx], title, channel, pillar, priority, deadline, status, notes };
+          showToast('Tugas berhasil diperbarui');
+        }
+      } else {
+        const newTask = {
+          id: 'mkt-' + Date.now(),
+          title,
+          channel,
+          pillar,
+          priority,
+          deadline,
+          status,
+          notes
+        };
+        tasks.unshift(newTask);
+        showToast('Tugas marketing baru ditambahkan');
+      }
+
+      saveTasksToStorage();
+      closeTaskModal();
+      renderAll();
+    }
+
+    function toggleTaskDone(id) {
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      tasks[idx].status = tasks[idx].status === 'Selesai' ? 'Berjalan' : 'Selesai';
+      saveTasksToStorage();
+      renderAll();
+      showToast(tasks[idx].status === 'Selesai' ? 'Tugas ditandai Selesai!' : 'Status tugas dikembalikan ke Berjalan');
+    }
+
+    function quickChangeStatus(id, newStatus) {
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      tasks[idx].status = newStatus;
+      saveTasksToStorage();
+      renderAll();
+      showToast(`Status diubah menjadi "${newStatus}"`);
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasksToStorage();
+      renderAll();
+      showToast('Tugas dihapus dari daftar');
+    }
+
+    // =========================================================================
+    // DAILY TIME BLOCKING RENDER & LOGIC
+    // =========================================================================
+    function isBlockCurrentlyActive(block) {
+      const now = new Date();
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      const startMins = block.startHour * 60 + block.startMin;
+      const endMins = block.endHour * 60 + block.endMin;
+      return currentMins >= startMins && currentMins < endMins;
+    }
+
+    function renderTimeBlocks() {
+      const container = document.getElementById('time-blocks-container');
+
+      container.innerHTML = timeBlocks.map((block, index) => {
+        const isActive = isBlockCurrentlyActive(block);
+        const cardStyle = isActive
+          ? 'bg-brand-50/70 border-2 border-brand-500 shadow-md'
+          : block.completed
+            ? 'bg-slate-50/80 border border-slate-200/80 opacity-80'
+            : 'bg-white border border-slate-200/80 shadow-xs hover:border-brand-300';
+
+        const pillarBadgesHtml = (block.pillars && block.pillars.length > 0)
+          ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${block.pillars.map(pName => `
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getPillarStyle(pName)}">
+                  ${escapeHtml(pName)}
+                </span>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl p-4 sm:p-5 transition-all print-break-inside-avoid ${cardStyle}">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              
+              <!-- Left: Time & Checkbox -->
+              <div class="flex items-start sm:items-center gap-3.5 md:w-64 shrink-0">
+                <input type="checkbox" ${block.completed ? 'checked' : ''} onchange="toggleBlockComplete(${index})"
+                  class="w-5 h-5 mt-1 sm:mt-0 rounded-md border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer no-print">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base ${isActive ? 'text-brand-800' : 'text-slate-900'}">
+                      ${escapeHtml(block.timeRange)}
+                    </span>
+                    ${isActive ? `
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white animate-pulse-soft">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span> SEDANG BERLANGSUNG
+                      </span>
+                    ` : ''}
+                  </div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                    ${escapeHtml(block.tag)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Middle: Activity Details & Pillar Tags -->
+              <div class="flex-1 space-y-1">
+                <h3 class="font-display font-bold text-sm sm:text-base ${block.completed ? 'line-through text-slate-400' : 'text-slate-900'}">
+                  ${escapeHtml(block.title)}
+                </h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  ${escapeHtml(block.activity)}
+                </p>
+                ${pillarBadgesHtml}
+                <div class="pt-1 flex items-center gap-1.5 text-xs font-medium text-brand-700">
+                  <i data-lucide="check-square" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
+                  <span>Target Output: <strong>${escapeHtml(block.output)}</strong></span>
+                </div>
+              </div>
+
+              <!-- Right: Edit Button -->
+              <div class="flex items-center justify-end no-print">
+                <button onclick="openBlockModal(${index})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-brand-700 hover:bg-brand-50 border border-slate-200 transition-colors cursor-pointer">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>Ubah</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function toggleBlockComplete(index) {
+      timeBlocks[index].completed = !timeBlocks[index].completed;
+      saveBlocksToStorage();
+      renderTimeBlocks();
+    }
+
+    function resetChecklistDaily() {
+      timeBlocks.forEach(b => b.completed = false);
+      saveBlocksToStorage();
+      renderTimeBlocks();
+      showToast('Checklist jadwal harian direset untuk hari baru');
+    }
+
+    function openBlockModal(index) {
+      const block = timeBlocks[index];
+      document.getElementById('edit-block-index').value = index;
+      document.getElementById('edit-block-time').value = block.timeRange;
+      document.getElementById('edit-block-title').value = block.title;
+      document.getElementById('edit-block-activity').value = block.activity;
+      document.getElementById('edit-block-pillars').value = (block.pillars || []).join(', ');
+      document.getElementById('edit-block-output').value = block.output;
+
+      const modal = document.getElementById('block-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBlockModal() {
+      const modal = document.getElementById('block-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveBlockEdit(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('edit-block-index').value, 10);
+      timeBlocks[index].timeRange = document.getElementById('edit-block-time').value.trim();
+      timeBlocks[index].title = document.getElementById('edit-block-title').value.trim();
+      timeBlocks[index].activity = document.getElementById('edit-block-activity').value.trim();
+      const rawPillars = document.getElementById('edit-block-pillars').value.trim();
+      timeBlocks[index].pillars = rawPillars ? rawPillars.split(',').map(s => s.trim()).filter(Boolean) : [];
+      timeBlocks[index].output = document.getElementById('edit-block-output').value.trim();
+
+      saveBlocksToStorage();
+      closeBlockModal();
+      renderTimeBlocks();
+      showToast('Blok jadwal berhasil diperbarui');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const pad = (n) => String(n).padStart(2, '0');
+
+      const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WITA`;
+
+      document.getElementById('live-date').textContent = dateStr;
+      document.getElementById('live-clock').textContent = timeStr;
+      document.getElementById('print-timestamp').textContent = `Dicetak pada: ${dateStr} • ${pad(now.getHours())}:${pad(now.getMinutes())} WITA`;
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderTasks();
+      renderPillarsOverview();
+      renderTimeBlocks();
+      renderReport();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initData();
+      initReportControls();
+      updateClock();
+      renderAll();
+      lucide.createIcons();
+
+      // Update clock every second
+      setInterval(updateClock, 1000);
+
+      // Refresh deadline countdowns & active time block every 30 seconds
+      setInterval(() => {
+        updateKPIs();
+        renderTasks();
+        renderPillarsOverview();
+        renderTimeBlocks();
+        renderReport();
+      }, 30000);
+    });
+  </script>
+</body>
+</html>
